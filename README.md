@@ -66,7 +66,7 @@ Requiere el SDK de .NET 10 (instalación de usuario, sin administrador).
 
 ## Distribución
 
-`dist\PowerBIBrandStudio.exe` es el único archivo necesario. **El ejecutable no está firmado digitalmente**: Windows SmartScreen puede mostrar «Windows protegió su equipo» la primera vez (*Más información › Ejecutar de todas formas*) y algunas políticas corporativas o antivirus pueden bloquear ejecutables sin firma descargados de Internet o recibidos por correo. Verifique la integridad comparando el SHA-256 con `PowerBIBrandStudio.exe.sha256` (`Get-FileHash .\PowerBIBrandStudio.exe`). Para una distribución amplia se recomienda firmarlo con un certificado de firma de código de la organización (`signtool sign /fd SHA256 /tr <TSA> /td SHA256 PowerBIBrandStudio.exe`).
+`dist\PowerBIBrandStudio.exe` es el único archivo necesario. También se puede descargar ya compilado, con su `.sha256`, desde la sección **Releases** del repositorio. **El ejecutable no está firmado digitalmente**: Windows SmartScreen puede mostrar «Windows protegió su equipo» la primera vez (*Más información › Ejecutar de todas formas*) y algunas políticas corporativas o antivirus pueden bloquear ejecutables sin firma descargados de Internet o recibidos por correo. Verifique la integridad comparando el SHA-256 con `PowerBIBrandStudio.exe.sha256` (`Get-FileHash .\PowerBIBrandStudio.exe`). Para una distribución amplia se recomienda firmarlo con un certificado de firma de código de la organización (`signtool sign /fd SHA256 /tr <TSA> /td SHA256 PowerBIBrandStudio.exe`).
 
 ## Documentación
 
