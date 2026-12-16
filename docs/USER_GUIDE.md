@@ -2,7 +2,7 @@
 
 Power BI Brand Studio crea, a partir de un informe Power BI existente, una copia personalizada con los colores, logotipos y textos de un cliente. **El informe original nunca se modifica** y el modelo de datos se conserva intacto. Todo el proceso es local.
 
-Las capturas son de la aplicación real con un informe de demostración de datos inventados. Para una visión general, abra [docs/como-funciona.html](como-funciona.html).
+Las capturas son de la aplicación real con un informe de demostración de datos inventados. También está en HTML, con índice lateral: [como-funciona.html](como-funciona.html).
 
 ## 1. Inicio
 

@@ -3,235 +3,296 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power BI Brand Studio · Cómo funciona</title>
+<title>Power BI Brand Studio · Guía de usuario</title>
 <style>
   :root {
     --bg: #F7F8FA; --surface: #FFFFFF; --text: #1F2937; --text2: #64748B; --text3: #94A3B8;
     --border: #E2E8F0; --accent: #EAB308; --accent-soft: #FEF7DC; --accent-text: #8A6200;
-    --ok: #16A34A; --ok-soft: #E8F7EE; --warn: #D97706; --warn-soft: #FEF3E2; --info: #2563EB; --info-soft: #EAF1FE;
+    --ok-soft: #E8F7EE; --warn-soft: #FEF3E2; --info-soft: #EAF1FE; --err-soft: #FDECEC;
     --radius: 14px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-  a { color: var(--accent-text); }
-  code, kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: .9em; background: #EEF1F5; padding: 1px 6px; border-radius: 6px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .88em; background: #EEF1F5; padding: 1px 6px; border-radius: 6px; }
+  strong { font-weight: 600; }
 
-  /* Cabecera */
-  header.hero { background: var(--surface); border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
-  header.hero::before { content: ""; position: absolute; width: 640px; height: 640px; left: -220px; top: -320px;
-    background: radial-gradient(circle, rgba(253,230,138,.6) 0, rgba(253,230,138,.22) 40%, transparent 70%); pointer-events: none; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
-  .hero .wrap { padding-top: 56px; padding-bottom: 48px; position: relative; }
-  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 600; color: var(--accent-text); }
-  h1 { font: 600 40px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.02em; margin: 10px 0 14px; }
-  .lead { font-size: 18px; color: var(--text2); max-width: 720px; margin: 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  .chip { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  aside { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 18px 28px 24px; border-right: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .brand .dot { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #FDE68A, #EAB308); }
+  .brand-sub { color: var(--text3); font-size: 12.5px; margin: 0 0 22px 36px; }
+  aside a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--text2); text-decoration: none; font-size: 14px; }
+  aside a:hover { background: #EEF1F5; color: var(--text); }
+  aside a.sub { padding-left: 22px; font-size: 13.5px; }
+  aside a.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 
-  nav.toc { position: sticky; top: 0; z-index: 5; background: rgba(247,248,250,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; white-space: nowrap; }
-  nav.toc a { color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 600; }
-  nav.toc a:hover { color: var(--text); }
+  main { padding: 0 48px 72px; min-width: 0; }
+  header.hero { position: relative; padding: 52px 0 34px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  header.hero::before { content: ""; position: absolute; width: 560px; height: 560px; left: -260px; top: -320px; pointer-events: none;
+    background: radial-gradient(circle, rgba(253,230,138,.55) 0, rgba(253,230,138,.2) 40%, transparent 70%); }
+  .eyebrow { position: relative; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 600; color: var(--accent-text); }
+  h1 { position: relative; font: 600 38px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.02em; margin: 10px 0 14px; }
+  .lead { position: relative; font-size: 17px; color: var(--text2); max-width: 760px; margin: 0; }
+  .chips { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
 
-  section { padding: 56px 0 8px; }
-  h2 { font: 600 28px/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.01em; margin: 0 0 8px; }
-  h3 { font-size: 17px; margin: 0 0 6px; }
-  .sub { color: var(--text2); margin: 0 0 26px; max-width: 760px; }
-  .grid { display: grid; gap: 16px; }
-  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 860px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
-  .card p { margin: 0; color: var(--text2); font-size: 14px; }
-  .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--text);
-    font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+  section { padding-top: 44px; }
+  h2 { display: flex; align-items: center; gap: 12px; font: 600 26px/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.01em; margin: 0 0 14px; }
+  h2 .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); font-size: 15px; flex: none; }
+  h3 { font-size: 18px; margin: 34px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h3 .step { font-size: 12px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; }
+  h4 { font-size: 15px; margin: 22px 0 8px; }
+  p { margin: 0 0 12px; max-width: 820px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; max-width: 820px; }
+  li { margin: 4px 0; }
 
-  /* Pasos */
-  .steps { counter-reset: s; display: grid; gap: 14px; }
-  .step { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px 20px; }
-  .step .num { margin: 0; }
-  .step p { margin: 2px 0 0; color: var(--text2); font-size: 14px; }
-
-  figure { margin: 22px 0 0; }
-  figure img { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,.08); background: #fff; }
+  figure { margin: 14px 0 22px; }
+  figure img { width: 100%; max-width: 980px; display: block; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,.07); background: #fff; }
   figcaption { color: var(--text3); font-size: 13px; margin-top: 8px; }
 
-  /* Tablas */
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: 14px; }
-  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid #EEF1F5; vertical-align: top; }
-  th { background: #F1F3F6; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); }
+  table { width: 100%; max-width: 980px; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: 14px; margin: 8px 0 18px; }
+  th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid #EEF1F5; vertical-align: top; }
+  th { background: #F1F3F6; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); }
   tr:last-child td { border-bottom: 0; }
-  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.08); }
+  td:first-child { white-space: nowrap; }
 
-  .note { border-radius: 12px; padding: 14px 18px; font-size: 14px; margin-top: 18px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); max-width: 980px; margin: 6px 0 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .card h4 { margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--text2); font-size: 14px; }
+  .note { border-radius: 12px; padding: 12px 16px; font-size: 14px; margin: 10px 0 18px; max-width: 980px; }
   .note.info { background: var(--info-soft); color: #1E40AF; }
   .note.ok { background: var(--ok-soft); color: #166534; }
   .note.warn { background: var(--warn-soft); color: #92400E; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12.5px; font-weight: 600; }
+  .b-ok { background: var(--ok-soft); color: #166534; } .b-warn { background: var(--warn-soft); color: #92400E; }
+  .b-info { background: var(--info-soft); color: #1E40AF; } .b-err { background: var(--err-soft); color: #991B1B; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 8px 0; max-width: 980px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--text2); }
+  footer { color: var(--text3); font-size: 13px; padding-top: 48px; }
 
-  /* Diagrama */
-  .flow svg { width: 100%; height: auto; display: block; }
-  pre { background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 13px/1.6 "Cascadia Mono", Consolas, monospace; }
-  footer { color: var(--text3); font-size: 13px; padding: 48px 0 56px; text-align: center; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    main { padding: 0 20px 56px; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
+<div class="layout">
+
+<aside>
+  <div class="brand"><span class="dot"></span>Power BI Brand Studio</div>
+  <p class="brand-sub">Guía de usuario</p>
+  <nav id="toc">
+    <a href="#inicio">1. Inicio</a>
+    <a href="#asistente">2. Asistente de nuevo informe</a>
+    <a class="sub" href="#paso1">Importación</a>
+    <a class="sub" href="#paso2">Análisis</a>
+    <a class="sub" href="#paso3">Cliente y perfil</a>
+    <a class="sub" href="#paso4">Colores</a>
+    <a class="sub" href="#paso5">Logotipos y textos</a>
+    <a class="sub" href="#paso6">Páginas y visuales</a>
+    <a class="sub" href="#paso7">Revisión y generación</a>
+    <a href="#procesamiento">3. Procesamiento</a>
+    <a href="#resultado">4. Resultado</a>
+    <a href="#clientes">5. Clientes</a>
+    <a href="#temas">6. Temas</a>
+    <a href="#historial">7. Historial</a>
+    <a href="#configuracion">8. Configuración y diagnóstico</a>
+    <a href="#privacidad">9. Privacidad</a>
+    <a href="#faq">10. Preguntas frecuentes</a>
+  </nav>
+</aside>
+
+<main>
 
 <header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">Guía de funcionamiento</div>
-    <h1>Power BI Brand Studio</h1>
-    <p class="lead">Aplicación de escritorio para Windows que adapta informes de Power BI a la identidad corporativa de cada cliente —colores, logotipos y textos— sin tocar el modelo de datos, las medidas ni la lógica del informe.</p>
-    <div class="chips">
-      <span class="chip">100 % local</span><span class="chip">EXE portable</span><span class="chip">PBIX y PBIP</span>
-      <span class="chip">Original intacto</span><span class="chip">Validación en Power BI Desktop</span>
-    </div>
-  </div>
+  <div class="eyebrow">Guía de usuario</div>
+  <h1>Power BI Brand Studio</h1>
+  <p class="lead">Crea, a partir de un informe Power BI existente, una copia personalizada con los colores, logotipos y textos de un cliente. <strong>El informe original nunca se modifica</strong> y el modelo de datos se conserva intacto. Todo el proceso es local.</p>
+  <div class="chips"><span class="chip">100 % local</span><span class="chip">EXE portable</span><span class="chip">PBIX y PBIP</span><span class="chip">Original intacto</span></div>
 </header>
+<p class="note info" style="margin-top:20px">Las capturas son de la aplicación real con un informe de demostración de datos inventados.</p>
 
-<nav class="toc"><div class="wrap">
-  <a href="#que-hace">Qué hace</a><a href="#flujo">Flujo</a><a href="#asistente">Asistente</a><a href="#colores">Colores</a>
-  <a href="#protecciones">Protecciones</a><a href="#garantias">Garantías</a><a href="#uso">Uso</a><a href="#desarrollo">Desarrollo</a>
-</div></nav>
-
-<main class="wrap">
-
-<section id="que-hace">
-  <h2>Qué hace</h2>
-  <p class="sub">Convierte un informe usado como plantilla en una propuesta para un cliente concreto en pocos clics, y deja constancia de cada cambio.</p>
-  <div class="grid g4">
-    <div class="card"><div class="num">1</div><h3>Colores</h3><p>Detecta cada color, deduce su función (principal, secundario, texto, bordes…) y lo sustituye por el del cliente.</p></div>
-    <div class="card"><div class="num">2</div><h3>Logotipos</h3><p>Localiza los logotipos y los cambia sin deformarlos, conservando posición, tamaño y transparencia.</p></div>
-    <div class="card"><div class="num">3</div><h3>Textos</h3><p>Sustituye nombres de cliente en títulos, cuadros de texto y botones; nunca en tablas, medidas ni DAX.</p></div>
-    <div class="card"><div class="num">4</div><h3>Perfiles</h3><p>Guarda la identidad de cada cliente en un paquete <code>.pbbrand</code> reutilizable y compartible.</p></div>
-  </div>
-  <figure>
-    <img src="images/01_inicio.png" alt="Pantalla de inicio">
-    <figcaption>Inicio: nuevo informe, zona para arrastrar archivos, recientes y estado de Power BI Desktop.</figcaption>
-  </figure>
-</section>
-
-<section id="flujo">
-  <h2>Flujo de procesamiento</h2>
-  <p class="sub">El informe original nunca se abre en escritura. Todo se hace sobre una copia aislada y el resultado solo se publica cuando ha superado las validaciones.</p>
-  <div class="card flow">
-    <svg viewBox="0 0 1000 200" role="img" aria-label="Flujo: original, copia aislada, análisis, plan de cambios, aplicación, validación, PBIX final">
-      <defs>
-        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
-      </defs>
-      <g font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle">
-        <g><rect x="10" y="60" width="118" height="70" rx="12" fill="#F1F3F6" stroke="#E2E8F0"/><text x="69" y="90" font-weight="600" fill="#1F2937">Original</text><text x="69" y="110" fill="#64748B">solo lectura</text></g>
-        <g><rect x="152" y="60" width="118" height="70" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/><text x="211" y="90" font-weight="600" fill="#1F2937">Copia</text><text x="211" y="110" fill="#64748B">aislada</text></g>
-        <g><rect x="294" y="60" width="118" height="70" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/><text x="353" y="90" font-weight="600" fill="#1F2937">Análisis</text><text x="353" y="110" fill="#64748B">páginas, colores…</text></g>
-        <g><rect x="436" y="60" width="118" height="70" rx="12" fill="#FEF7DC" stroke="#EAB308"/><text x="495" y="90" font-weight="600" fill="#8A6200">Plan</text><text x="495" y="110" fill="#8A6200">simulación</text></g>
-        <g><rect x="578" y="60" width="118" height="70" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/><text x="637" y="90" font-weight="600" fill="#1F2937">Aplicación</text><text x="637" y="110" fill="#64748B">solo lo autorizado</text></g>
-        <g><rect x="720" y="60" width="118" height="70" rx="12" fill="#E8F7EE" stroke="#16A34A"/><text x="779" y="90" font-weight="600" fill="#166534">Validación</text><text x="779" y="110" fill="#166534">estructura y modelo</text></g>
-        <g><rect x="862" y="60" width="128" height="70" rx="12" fill="#1F2937"/><text x="926" y="90" font-weight="600" fill="#FFFFFF">PBIX final</text><text x="926" y="110" fill="#CBD5E1">publicación atómica</text></g>
-        <g stroke="#94A3B8" stroke-width="2" marker-end="url(#ar)">
-          <line x1="128" y1="95" x2="150" y2="95"/><line x1="270" y1="95" x2="292" y2="95"/><line x1="412" y1="95" x2="434" y2="95"/>
-          <line x1="554" y1="95" x2="576" y2="95"/><line x1="696" y1="95" x2="718" y2="95"/><line x1="838" y1="95" x2="860" y2="95"/>
-        </g>
-        <text x="779" y="160" fill="#64748B" font-size="12">Opcional: abrir y guardar en Power BI Desktop</text>
-        <text x="495" y="40" fill="#64748B" font-size="12">Revisión antes de generar</text>
-      </g>
-    </svg>
-  </div>
-  <div class="note info"><strong>Sin conversión forzada.</strong> Los <code>.pbix</code> con formato PBIR se editan directamente en su definición JSON; el modelo de datos (<code>DataModel</code>) se copia byte a byte. Los proyectos <code>.pbip</code> se guardan como PBIX a través de Power BI Desktop.</div>
+<section id="inicio">
+  <h2><span class="n">1</span>Inicio</h2>
+  <figure><img src="images/01_inicio.png" alt="Pantalla de inicio"><figcaption>Pantalla de inicio.</figcaption></figure>
+  <ul>
+    <li><strong>Nuevo informe</strong> abre el asistente de siete pasos.</li>
+    <li><strong>Arrastre</strong> un <code>.pbix</code>/<code>.pbip</code> (o una carpeta) sobre la ventana para abrir el asistente. Los informes se personalizan de uno en uno: si suelta varios, se abre el primero.</li>
+    <li><strong>Informes recientes</strong>, <strong>perfiles recientes</strong> y <strong>últimas operaciones</strong> permiten retomar el trabajo con un clic.</li>
+    <li>La tarjeta <strong>Power BI Desktop</strong> indica si está instalado y qué versión; la validación completa lo necesita.</li>
+    <li>El botón de la parte superior del <strong>menú lateral</strong> lo contrae para dejar solo los iconos (con su nombre al pasar el ratón) o lo vuelve a expandir. La aplicación recuerda la elección.</li>
+  </ul>
+  <figure><img src="images/15_menu_contraido.png" alt="Menú lateral contraído"><figcaption>Con el menú lateral contraído solo se ven los iconos.</figcaption></figure>
 </section>
 
 <section id="asistente">
-  <h2>El asistente, paso a paso</h2>
-  <p class="sub">Siete pasos. Se puede volver a cualquiera sin perder lo configurado.</p>
-  <div class="steps">
-    <div class="step"><div class="num">1</div><div><h3>Importación</h3><p>Se elige o se arrastra un <code>.pbix</code>, un <code>.pbip</code> o una carpeta con proyectos.</p></div></div>
-    <div class="step"><div class="num">2</div><div><h3>Análisis</h3><p>Inventario de páginas, visuales, colores, imágenes y textos; avisos de elementos no reconocidos.</p></div></div>
-    <div class="step"><div class="num">3</div><div><h3>Cliente y perfil</h3><p>Nombre del cliente, perfil guardado (opcional), carpeta de destino y patrón de nombre del archivo.</p></div></div>
-    <div class="step"><div class="num">4</div><div><h3>Colores</h3><p>Sustitución directa, paleta corporativa o extracción desde el logotipo. Los colores principales del informe aparecen a la vista; el resto, en listas desplegables.</p></div></div>
-    <div class="step"><div class="num">5</div><div><h3>Logotipos y textos</h3><p>Galería de imágenes con nivel de confianza de logotipo y reglas de sustitución de texto con vista previa.</p></div></div>
-    <div class="step"><div class="num">6</div><div><h3>Páginas y visuales</h3><p>Árbol del informe para incluir, excluir o proteger páginas, visuales, tipos de visual y partes concretas.</p></div></div>
-    <div class="step"><div class="num">7</div><div><h3>Revisión y generación</h3><p>Simulación del plan (cambios, protegidos, excluidos), contraste WCAG con correcciones opcionales y generación.</p></div></div>
-  </div>
-  <div class="grid g2" style="margin-top:6px">
-    <figure><img src="images/04_colores.png" alt="Paso Colores"><figcaption>Colores: función de cada color, uso en visuales y destino.</figcaption></figure>
-    <figure><img src="images/08_revision.png" alt="Paso Revisión"><figcaption>Revisión: correspondencia de colores y resumen del plan antes de generar.</figcaption></figure>
-  </div>
-</section>
+  <h2><span class="n">2</span>Asistente de nuevo informe</h2>
+  <p>Puede volver a cualquier paso anterior sin perder la configuración. El indicador superior muestra el paso actual; en ventanas estrechas solo se rotula el paso activo.</p>
 
-<section id="colores">
-  <h2>Cómo entiende los colores</h2>
-  <p class="sub">La sustitución no es una búsqueda de códigos: cada aparición de color se analiza en su contexto (visual, propiedad, serie, tema).</p>
+  <h3 id="paso1"><span class="step">Paso 1</span>Importación</h3>
+  <p>Seleccione un <code>.pbix</code> o un <code>.pbip</code> con <strong>Examinar</strong> o arrastrándolo. La aplicación valida el formato, los permisos y que el archivo no esté bloqueado, y crea una copia de trabajo aislada.</p>
+
+  <h3 id="paso2"><span class="step">Paso 2</span>Análisis</h3>
+  <figure><img src="images/02_analisis.png" alt="Paso Análisis"></figure>
+  <p>Resumen del informe: páginas (visibles, ocultas, tooltip, obtención de detalles), visuales, colores distintos, imágenes, textos estáticos, colores de formato condicional (protegidos) y marcadores. El panel <strong>Advertencias del análisis</strong> avisa de visuales personalizados o elementos que se conservarán intactos.</p>
+
+  <h3 id="paso3"><span class="step">Paso 3</span>Cliente y perfil</h3>
+  <figure><img src="images/03_cliente.png" alt="Paso Cliente y perfil"></figure>
+  <ul>
+    <li>Elija un <strong>perfil corporativo</strong> guardado o use <strong>Configuración manual</strong>.</li>
+    <li>Escriba el <strong>nombre del cliente</strong> (se usa en el nombre de archivo, el historial y el informe de modificaciones).</li>
+    <li>Configure la <strong>carpeta de destino</strong> y el <strong>nombre del archivo</strong> (automático con el patrón <code>{informe}_{cliente}</code>; marcadores disponibles: <code>{informe}</code>, <code>{cliente}</code>, <code>{perfil}</code>, <code>{fecha}</code>, <code>{hora}</code>, <code>{version}</code>). Si ya existe un archivo con ese nombre, se crea uno nuevo con sufijo (configurable).</li>
+  </ul>
+
+  <h3 id="paso4"><span class="step">Paso 4</span>Colores</h3>
+  <figure><img src="images/04_colores.png" alt="Paso Colores"></figure>
+  <p>La tabla lista cada color con su muestra, código, <strong>destino</strong>, usos explícitos, referencias heredadas, páginas, <strong>uso en visuales</strong>, propiedades, <strong>tipo</strong> (Corporativo, Neutro, Semántico, Ambiguo) y <strong>protección</strong>. Puede buscar, ordenar, filtrar «Solo con destino», seleccionar varias filas (Ctrl/Mayús) y asignarles el mismo color, copiar códigos, proteger o desproteger y restablecer.</p>
+
+  <h4>Colores principales del informe</h4>
+  <p>La aplicación indica qué colores usa la mayoría de los visuales y qué función cumplen:</p>
   <table>
-    <tr><th>Función</th><th>Cómo se detecta</th><th>Qué ocurre al cambiar de cliente</th></tr>
-    <tr><td><span class="sw" style="background:#FE5B00"></span><strong>Principal</strong></td><td>El color que pinta los datos (barras, columnas, sectores…) en más visuales.</td><td>Recibe el principal del cliente. Si un visual no usa el principal, su serie en secundario se considera la principal.</td></tr>
-    <tr><td><span class="sw" style="background:#FFBD99"></span><strong>Secundario</strong></td><td>El segundo color que más pinta datos.</td><td>Recibe el secundario del cliente.</td></tr>
-    <tr><td><span class="sw" style="background:#17919D"></span><strong>Gama de series</strong></td><td>Colores de datos del tema a partir del tercero (tercera serie y siguientes).</td><td>Se recalculan solos en la familia del nuevo principal y secundario (p. ej. azul y verde → turquesas).</td></tr>
-    <tr><td><span class="sw" style="background:#0A0A0A"></span><strong>Texto de los valores</strong></td><td>El color de números y etiquetas en más visuales.</td><td>Se puede cambiar solo ese texto. Los segmentadores («Todas») lo siguen.</td></tr>
-    <tr><td><span class="sw" style="background:#141414"></span><strong>Bordes</strong></td><td>Bordes de visuales y contornos de tablas.</td><td>Independiente del texto: cambiar uno no cambia el otro.</td></tr>
-    <tr><td><span class="sw" style="background:#7C877C"></span><strong>Fondo translúcido de detalle</strong></td><td>Capa que cubre la página detrás de una tabla de detalle.</td><td>Bloqueado por defecto.</td></tr>
-    <tr><td><span class="sw" style="background:#FFFFFF"></span><strong>Fondo</strong></td><td>El neutro claro más usado.</td><td>Se conserva salvo que se indique un destino.</td></tr>
+    <tr><th>Función</th><th>Cómo se determina</th></tr>
+    <tr><td><strong>Principal</strong> y <strong>Secundario</strong></td><td>Los dos colores cromáticos que <strong>pintan los datos</strong> (relleno de barras, columnas, sectores, áreas y puntos) en más visuales. No cuentan textos, bordes, sombras, fondos, barras de datos de tablas ni los formatos de series que ya no aparecen en su visual (Power BI los conserva en el archivo al quitar un campo, pero no se ven). Se tratan como colores de marca: no se protegen automáticamente aunque alguna serie tenga nombre de estado.</td></tr>
+    <tr><td><strong>Acento</strong></td><td>Otros colores cromáticos presentes en al menos el 5 % de los visuales (hasta tres).</td></tr>
+    <tr><td><strong>Fondo</strong></td><td>El neutro claro presente en más visuales.</td></tr>
+    <tr><td><strong>Texto de los valores</strong></td><td>El color de los números y etiquetas (etiquetas de datos, ejes, leyendas, títulos, tablas, tarjetas, cuadros de texto) en más visuales, siempre que se use sobre todo como texto. Asígnele un destino para cambiar solo esos textos.</td></tr>
+    <tr><td><strong>Bordes</strong></td><td>El color de los bordes de visuales y de los contornos de tablas y segmentadores, en al menos 3 visuales. Asígnele un destino para cambiar solo los bordes.</td></tr>
+    <tr><td><strong>Fondo translúcido de detalle</strong></td><td>El relleno de la capa que cubre la página detrás de una tabla de detalle (botón o forma sin datos de al menos el 90 % del ancho y del alto). Se <strong>bloquea</strong> por defecto.</td></tr>
+    <tr><td><strong>Gama de series</strong></td><td>Colores de datos del tema a partir del tercero, usados por la tercera serie y siguientes de los visuales. Al asignar destino al principal o al secundario se recalculan solos en la misma familia de colores. Se pueden cambiar a mano, y entonces dejan de recalcularse.</td></tr>
+    <tr><td><strong>Tono del principal / del secundario</strong></td><td>Series pintadas con un tono aclarado u oscurecido del principal o del secundario del tema. Cambian solas con su color, así que no admiten destino.</td></tr>
   </table>
-  <div class="note ok">Las sustituciones se aplican en una sola pasada sobre los valores originales, así que nunca se encadenan (A→B y B→C no convierte A en C).</div>
-</section>
 
-<section id="protecciones">
-  <h2>Protecciones</h2>
-  <p class="sub">Lo que no debe cambiar, no cambia, aunque haya una correspondencia de color que lo afecte.</p>
-  <div class="grid g3">
-    <div class="card"><h3>Colores semánticos</h3><p>Estados, SLA, semáforos, KPI y encuestas (detractor, promotor…) se protegen según el contexto del visual, no solo por el tono.</p></div>
-    <div class="card"><h3>Formato condicional</h3><p>Reglas, escalas, gradientes y colores calculados con DAX quedan intactos. Si dependen del tema, se fija su color actual.</p></div>
-    <div class="card"><h3>Elementos bloqueados</h3><p>La capa de detalle y los visuales marcados con la anotación <code>PowerBIBrandStudio.ColorLock</code> conservan sus colores.</p></div>
-    <div class="card"><h3>Exclusiones</h3><p>Páginas, visuales, tipos de visual o propiedades concretas se pueden excluir o proteger desde el paso 6.</p></div>
-    <div class="card"><h3>Contraste</h3><p>Análisis WCAG 2.2 con propuestas que solo se aplican si se marcan; los casos indeterminados se señalan para revisarlos.</p></div>
-    <div class="card"><h3>Textos internos</h3><p>Nombres de tablas, columnas, medidas, DAX, Power Query e identificadores nunca se modifican.</p></div>
+  <h4>Opciones (panel «Aplicar a»)</h4>
+  <ul>
+    <li><strong>Serie principal de cada visual en el principal.</strong> Si un visual no usa el color principal del informe, su serie en el secundario se considera la principal y recibe el principal del cliente. Requiere destino para el principal y el secundario.</li>
+    <li><strong>Texto de los segmentadores en negro.</strong> El valor del desplegable («Todas») y los elementos de la lista usan el color del texto de los valores (su destino, si lo tiene) o negro.</li>
+  </ul>
+
+  <h4>Agrupación</h4>
+  <p>La tabla muestra siempre los colores principales (principal, secundario, fondo, texto de los valores, bordes, fondo translúcido…). La <strong>gama de series</strong> y los <strong>otros colores del informe</strong> están en listas desplegables. Al buscar o activar «Solo con destino» se muestran todos sin agrupar.</p>
+
+  <h4>Colores bloqueados</h4>
+  <p>Se marcan con un candado y «Prot.» activado:</p>
+  <ul>
+    <li>La capa translúcida de las tablas de detalle.</li>
+    <li>Los visuales que el informe marca con los colores bloqueados (anotación de PBIR <code>PowerBIBrandStudio.ColorLock</code>). En el paso «Páginas y visuales» aparecen como «colores bloqueados».</li>
+  </ul>
+  <p>Para cambiar un color bloqueado, desmarque «Prot.» en su fila. Escriba «bloqueado» o «tono» en el buscador para ver solo esas filas.</p>
+  <p>El formato condicional no cuenta para estas funciones. Los colores heredados del tema con un tono aclarado u oscurecido (por ejemplo, el principal aclarado un 60 %) se muestran con su color real. La función aparece bajo el código de cada color, la columna <strong>Visuales</strong> muestra cuántos visuales lo usan y qué porcentaje del informe representan, y el panel <strong>Colores principales del informe</strong> los resume: pulse uno para localizarlo en la tabla. La tabla se ordena por defecto <strong>por uso en visuales</strong>. El selector de color (al elegir un destino) incluye también estos colores con su función y porcentaje, para poder asignar con un clic un color secundario al principal del informe, por ejemplo.</p>
+  <p class="note ok">Si aparecen varios colores casi iguales (por ejemplo dos naranjas que solo difieren en un tono), ordene por <strong>Similares juntos</strong> y asígneles el mismo destino.</p>
+
+  <h4>Tres métodos</h4>
+  <div class="grid">
+    <div class="card"><h4>1 · Sustitución directa</h4><p>Indique el color de destino de cada color original (selector visual o código HEX). Todas las equivalencias se aplican a la vez sobre los valores originales, sin sustituciones encadenadas.</p></div>
+    <div class="card"><h4>2 · Paleta corporativa</h4><p>Defina principal, secundario, terciarios, acentos, fondo, superficie, textos y series. El generador crea variantes claras y oscuras y <strong>Proponer correspondencias</strong> asigna cada color original según frecuencia, luminosidad, saturación y función visual (comparación perceptual OKLab). Puede cambiar cualquier propuesta.</p></div>
+    <div class="card"><h4>3 · Desde logotipo</h4><p>Cargue el logotipo del cliente: se extraen localmente sus colores predominantes (ignorando transparencias y, si lo desea, blancos, negros y grises), con número de colores configurable, y se proponen principal, secundarios y variantes.</p></div>
   </div>
+  <p>En <strong>Aplicar a</strong> elija si se modifica el tema del informe, el formato explícito de los visuales o ambos. En <strong>Protección</strong>, los colores semánticos (SLA, KPI, estados) y el formato condicional se conservan por defecto. Los colores <strong>Ambiguos</strong> (p. ej. un rojo que puede ser corporativo o de alerta) no se sustituyen hasta que los confirme.</p>
+
+  <h3 id="paso5"><span class="step">Paso 5</span>Logotipos y textos</h3>
+  <figure><img src="images/05_logotipos.png" alt="Paso Logotipos y textos"></figure>
+  <p><strong>Logotipos e imágenes</strong>: galería con miniatura, nombre, formato, dimensiones, referencias y, en el detalle, páginas donde aparece y confianza de logotipo. Pulse <strong>Elegir imagen…</strong> para indicar la sustitución (PNG, JPG, SVG, BMP, WebP) y marque <strong>Sustituir esta imagen</strong>; <strong>Sustituir todos…</strong> aplica el mismo logotipo a todas las imágenes candidatas. El <strong>ajuste</strong> (proporcional y centrado, al ancho, al alto…) y el <strong>margen transparente</strong> se previsualizan junto al original. El logotipo nunca se deforma: se compone sobre un lienzo con las dimensiones de la imagen original, conservando posición y tamaño del visual.</p>
+  <p><strong>Textos</strong>: añada reglas «buscar → reemplazar» (mayúsculas/minúsculas, palabra completa, texto exacto). La tabla de coincidencias muestra ubicación, texto original y texto nuevo; desmarque las que no quiera cambiar. El icono de advertencia señala posibles desbordamientos. Los nombres visibles de página solo se cambian si lo activa; nunca se tocan tablas, columnas, medidas, DAX ni identificadores.</p>
+
+  <h3 id="paso6"><span class="step">Paso 6</span>Páginas, visuales y excepciones</h3>
+  <figure><img src="images/07_seleccion.png" alt="Paso Páginas y visuales"></figure>
+  <p>Árbol Informe › Página › Visual con casillas de estado parcial. <strong>Todo</strong> / <strong>Nada</strong>, expandir y contraer, búsqueda por nombre o identificador, filtros por tipo y por contenido (colores, imágenes). Desde el menú contextual puede proteger un visual completo. A la derecha: incluir páginas ocultas y el formato del lienzo, categorías de visuales y elementos de formato (títulos, etiquetas, ejes, leyendas, fondos…). Los visuales excluidos tampoco se ven alterados por los cambios globales del tema.</p>
+
+  <h3 id="paso7"><span class="step">Paso 7</span>Revisión y generación</h3>
+  <figure><img src="images/08_revision.png" alt="Paso Revisión y generación"></figure>
+  <p>Simulación (<em>dry run</em>) sin modificar ningún archivo: número de modificaciones, páginas y visuales afectados, protegidos, excluidos y problemas de contraste. Pestañas:</p>
+  <ul>
+    <li><strong>Resumen</strong>: correspondencia de colores, logotipos, textos, destino y tipo de validación.</li>
+    <li><strong>Operaciones</strong>: cada cambio previsto (ubicación, propiedad, antes, después).</li>
+    <li><strong>Contraste</strong>: análisis WCAG 2.2 (texto normal 4,5:1, texto grande 3:1, componentes gráficos 3:1) con color de primer plano, fondo, ratio, resultado, recomendación y propuesta. Marque <strong>Corregir</strong> en las filas con propuesta y pulse <strong>Aplicar correcciones marcadas</strong>. Para series demasiado parecidas se propone, para la segunda serie, el mismo tono con otra luminosidad; solo cambia en ese visual, aunque la serie tenga nombre de estado. Los casos indeterminados (colores dinámicos o fondos desconocidos) muestran «—» en lugar de la casilla: revíselos en Power BI Desktop.</li>
+    <li><strong>Advertencias</strong>: compatibilidad y elementos que se conservarán.</li>
+  </ul>
+  <p><strong>Abrir copia temporal en Power BI Desktop</strong> permite ver el resultado real antes de generar. <strong>Guardar como perfil</strong> guarda la configuración para reutilizarla. Pulse <strong>Generar informe</strong>.</p>
 </section>
 
-<section id="garantias">
-  <h2>Garantías de integridad</h2>
-  <p class="sub">Un informe solo se entrega como válido si supera estas comprobaciones.</p>
+<section id="procesamiento">
+  <h2><span class="n">3</span>Procesamiento</h2>
+  <p>Muestra fase, progreso, tiempo y registro de eventos. <strong>Cancelar de forma segura</strong> detiene el trabajo sin dejar archivos a medias.</p>
+  <p class="note warn">Si Power BI Desktop pide algo que requiere a una persona (una <strong>etiqueta de confidencialidad</strong>, credenciales o permisos), la aplicación <strong>se pausa y explica qué hacer</strong>: complételo en Power BI Desktop y pulse <strong>Continuar</strong>. La aplicación nunca elige etiquetas ni introduce credenciales.</p>
+</section>
+
+<section id="resultado">
+  <h2><span class="n">4</span>Resultado</h2>
+  <p>Estados posibles:</p>
   <table>
-    <tr><th>Comprobación</th><th>Cómo</th></tr>
-    <tr><td>Solo cambios autorizados</td><td>Se comparan los JSON original y modificado: cada diferencia debe corresponder a una operación del plan.</td></tr>
-    <tr><td>Modelo y datos intactos</td><td>Las partes del modelo (<code>DataModel</code>, conexiones, configuración…) deben ser idénticas byte a byte (SHA-256).</td></tr>
-    <tr><td>Estructura</td><td>JSON válidos, identificadores únicos, recursos referenciados existentes, integridad del paquete.</td></tr>
-    <tr><td>Power BI Desktop</td><td>Opcionalmente, una instancia propia abre y guarda el resultado; el original del usuario no se toca y se cierra sin guardar.</td></tr>
-    <tr><td>Original intacto</td><td>SHA-256 del archivo original antes y después.</td></tr>
+    <tr><th>Estado</th><th>Significado</th></tr>
+    <tr><td><span class="badge b-ok">Validado correctamente</span></td><td>Todas las comprobaciones superadas y abierto y guardado en Power BI Desktop sin errores.</td></tr>
+    <tr><td><span class="badge b-warn">Generado con advertencias</span></td><td>Validado, con avisos que conviene revisar antes de entregarlo.</td></tr>
+    <tr><td><span class="badge b-info">Pendiente de validación manual</span></td><td>Comprobaciones estructurales correctas, pero sin validación en Power BI Desktop: ábralo y revíselo.</td></tr>
+    <tr><td><span class="badge b-err">Fallido</span></td><td>No se ha generado ningún archivo; el motivo aparece en el detalle.</td></tr>
   </table>
-  <div class="note warn">Estados posibles: <strong>Validado correctamente</strong>, <strong>Generado con advertencias</strong>, <strong>Generado pendiente de validación manual</strong> (sin Power BI Desktop) y <strong>Fallido</strong>. Cada operación queda en el historial con su informe de modificaciones (HTML, JSON, CSV o TXT), sin datos de negocio.</div>
+  <p>Acciones: <strong>Abrir en Power BI Desktop</strong>, <strong>Abrir carpeta</strong>, <strong>Informe de modificaciones</strong> (HTML) y <strong>Exportar</strong> (HTML, JSON, CSV, TXT), <strong>Generar para otro cliente</strong> (mantiene el informe y cambia de cliente), <strong>Volver a la revisión</strong> o <strong>Nuevo informe</strong>.</p>
 </section>
 
-<section id="uso">
-  <h2>Uso rápido</h2>
-  <div class="grid g2">
-    <div class="card"><h3>Requisitos</h3><p>Windows 10/11 de 64 bits. Nada que instalar: el ejecutable es portable. Power BI Desktop (Microsoft Store o instalación tradicional) solo es necesario para la validación completa y para proyectos <code>.pbip</code>.</p></div>
-    <div class="card"><h3>Datos de la aplicación</h3><p>Perfiles, temas, historial y registros se guardan en <code>%LOCALAPPDATA%\PowerBIBrandStudio</code>, o junto al ejecutable en modo portable. Sin telemetría ni conexiones externas.</p></div>
-  </div>
-  <div class="steps" style="margin-top:16px">
-    <div class="step"><div class="num">1</div><div><h3>Abrir el informe</h3><p>Arrastre el <code>.pbix</code> a la ventana o pulse <em>Nuevo informe</em>.</p></div></div>
-    <div class="step"><div class="num">2</div><div><h3>Asignar los colores del cliente</h3><p>Dé destino al principal y al secundario; la gama de series se recalcula sola. Ajuste lo que necesite.</p></div></div>
-    <div class="step"><div class="num">3</div><div><h3>Revisar y generar</h3><p>Compruebe el plan y el contraste, y pulse <em>Generar informe</em>. Guarde el perfil para el próximo informe del mismo cliente.</p></div></div>
-  </div>
+<section id="clientes">
+  <h2><span class="n">5</span>Clientes (perfiles corporativos)</h2>
+  <figure><img src="images/12_clientes.png" alt="Pantalla Clientes"></figure>
+  <p>Cree, edite, duplique, elimine, busque, importe y exporte perfiles (<code>.pbbrand</code>, incluyen los logotipos). Cada perfil guarda datos generales, logotipos, paleta (con variantes y extracción desde logotipo), equivalencias y colores protegidos, reglas de texto, excepciones, preferencias de generación y tema asociado. <strong>Usar en nuevo informe</strong> abre el asistente con el perfil aplicado.</p>
 </section>
 
-<section id="desarrollo">
-  <h2>Para continuar el desarrollo</h2>
-  <p class="sub">C# / .NET 10, WPF con MVVM. El motor no depende de la interfaz y está cubierto por pruebas.</p>
-  <table>
-    <tr><th>Proyecto</th><th>Contenido</th></tr>
-    <tr><td><code>src/BrandStudio.Core</code></td><td>Motor: lectura de PBIX/PBIP/PBIR, análisis, colores (<code>ColorEngine</code>), imágenes, textos, temas, plan de cambios (<code>PlanBuilder</code>), validación y canalización (<code>BrandingPipeline</code>).</td></tr>
-    <tr><td><code>src/BrandStudio.Automation</code></td><td>Detección y automatización de Power BI Desktop (UI Automation), solo sobre instancias propias.</td></tr>
-    <tr><td><code>src/BrandStudio.Infrastructure</code></td><td>Rutas, configuración, registro e historial SQLite.</td></tr>
-    <tr><td><code>src/BrandStudio.App</code></td><td>Interfaz WPF: sistema de diseño (<code>Theme/</code>), iconos (<code>Controls/Icon</code>), animaciones (<code>Controls/Motion</code>), asistente y pantallas.</td></tr>
-    <tr><td><code>tests/BrandStudio.Tests</code></td><td>Pruebas unitarias, de seguridad, integración, regresión y extremo a extremo (xUnit v3).</td></tr>
-  </table>
-<pre>.\scripts\build.ps1            # compilar
-.\scripts\test.ps1             # pruebas (unitarias, seguridad, integración, regresión)
-.\scripts\test.ps1 -EndToEnd   # + Power BI Desktop real
-.\scripts\publish.ps1          # dist\PowerBIBrandStudio.exe + SHA-256 + documentación</pre>
-  <div class="note info">Regla de oro: toda edición de un informe pasa por <code>PlanBuilder</code> → <code>ChangePlan</code> → validador. Nunca se modifica un archivo con búsqueda y sustitución de texto. Más detalle en <code>docs/ARCHITECTURE.md</code>, <code>DECISIONS.md</code> y <code>ESPECIFICACION.md</code>.</div>
+<section id="temas">
+  <h2><span class="n">6</span>Temas</h2>
+  <figure><img src="images/13_temas.png" alt="Pantalla Temas"></figure>
+  <p>Biblioteca de temas JSON de Power BI: importar, exportar, crear desde cero, desde un perfil, desde un logotipo o extraerlo de un informe. Editor visual (colores de datos reordenables y claves de color) sincronizado con el editor JSON avanzado, validación, comparación y combinación. Las propiedades que no edite se conservan intactas.</p>
 </section>
 
+<section id="historial">
+  <h2><span class="n">7</span>Historial</h2>
+  <p>Fecha, cliente, informe original y generado, perfil, duración, estado, cambios y validación. Busque, filtre por estado y ordene. Abra el informe o su carpeta, consulte el informe de modificaciones, <strong>repita</strong> una operación, elimine registros (no borra el PBIX), limpie el historial o expórtelo a CSV.</p>
+</section>
+
+<section id="configuracion">
+  <h2><span class="n">8</span>Configuración y diagnóstico</h2>
+  <ul>
+    <li><strong>Configuración</strong>: carpeta de salida, patrón de nombres, política si el archivo existe, nivel de validación (estructural; abrir en Power BI Desktop; abrir y guardar en Power BI Desktop, recomendado), protección semántica y de formato condicional, ubicación de Power BI Desktop y tiempo máximo, carpeta temporal, conservación de temporales en caso de error, limpieza automática, nivel de registro, idioma, retención del historial, modo portable, importar/exportar y restaurar valores.</li>
+    <li><strong>Diagnóstico</strong>: entorno, Power BI Desktop detectado, uso del almacenamiento local, limpieza de temporales, visor del registro y copia de un resumen anonimizado.</li>
+  </ul>
+</section>
+
+<section id="privacidad">
+  <h2><span class="n">9</span>Privacidad</h2>
+  <ul>
+    <li>Todo el procesamiento es local; la aplicación no realiza conexiones de red ni envía telemetría.</li>
+    <li>Los informes de modificaciones y el registro no contienen datos de negocio, registros del modelo ni credenciales.</li>
+    <li>Power BI Desktop puede tener su propio comportamiento de red, que Brand Studio no controla.</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2><span class="n">10</span>Preguntas frecuentes</h2>
+  <details><summary>¿Por qué el resultado queda «pendiente de validación manual»?</summary><p>Porque no se validó en Power BI Desktop (no está instalado o el nivel de validación es estructural). Ábralo en Power BI Desktop, revíselo y guárdelo.</p></details>
+  <details><summary>Power BI Desktop pide una etiqueta de confidencialidad.</summary><p>Es una directiva de su organización. Elija la etiqueta adecuada en Power BI Desktop, pulse <strong>Aplicar</strong> y después <strong>Continuar</strong> en Brand Studio.</p></details>
+  <details><summary>Un color no cambia.</summary><p>Compruebe si está protegido, si es semántico o ambiguo sin confirmar, si el visual o la página están excluidos o si procede de formato condicional (que se conserva).</p></details>
+  <details><summary>Windows SmartScreen bloquea el ejecutable.</summary><p>El EXE no está firmado digitalmente. Compruebe su SHA-256 con el archivo <code>.sha256</code> entregado y, si coincide, use <em>Más información › Ejecutar de todas formas</em>.</p></details>
+</section>
+
+<footer>Power BI Brand Studio · Guía de usuario · Versión 2.2.0</footer>
 </main>
-<footer>Power BI Brand Studio · Documentación de funcionamiento</footer>
+</div>
+
+<script>
+  // Resalta en el índice la sección visible.
+  const links = [...document.querySelectorAll('#toc a')];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  links.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) obs.observe(t); });
+</script>
 </body>
 </html>

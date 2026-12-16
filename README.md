@@ -72,7 +72,7 @@ Requiere el SDK de .NET 10 (instalación de usuario, sin administrador).
 
 | Documento | Contenido |
 |---|---|
-| [docs/como-funciona.html](docs/como-funciona.html) | Explicación visual del funcionamiento (abrir en el navegador) |
+| [docs/como-funciona.html](docs/como-funciona.html) | Guía de usuario en HTML, con índice y capturas (abrir en el navegador) |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Manual de usuario con capturas |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitectura, componentes y flujo |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Versiones probadas, formatos y limitaciones |
