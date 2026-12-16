@@ -1,0 +1,81 @@
+<UserControl x:Class="BrandStudio.App.Views.Wizard.ImportStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="40,28,40,28" MaxWidth="980">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <!-- Zona de arrastrar y soltar -->
+            <Border CornerRadius="16" Background="{StaticResource B.Surface}" Padding="40,44" BorderThickness="1.5">
+                <Border.BorderBrush>
+                    <DrawingBrush Viewport="0,0,12,12" ViewportUnits="Absolute" TileMode="Tile">
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing Brush="{StaticResource B.BorderStrong}">
+                                <GeometryDrawing.Geometry>
+                                    <GeometryGroup>
+                                        <RectangleGeometry Rect="0,0,6,6" />
+                                        <RectangleGeometry Rect="6,6,6,6" />
+                                    </GeometryGroup>
+                                </GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Border.BorderBrush>
+                <StackPanel HorizontalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="18" Background="{StaticResource B.AccentSoft}" HorizontalAlignment="Center">
+                        <ui:Icon Text="&#xE8B5;" FontSize="26" Foreground="{StaticResource B.AccentText}" />
+                    </Border>
+                    <TextBlock Text="Arrastre aquí un informe de Power BI" Style="{StaticResource T.Title}" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                    <TextBlock Text=".pbix o .pbip. El original nunca se modifica." Style="{StaticResource T.Secondary}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" MaxWidth="460" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Button Content="Seleccionar archivo…" ui:Ui.Icon="&#xE8E5;" Style="{StaticResource Btn.Primary}" Command="{Binding BrowseCommand}" />
+                        <Button Content="Carpeta con proyectos PBIP…" ui:Ui.Icon="&#xE8B7;" Margin="8,0,0,0" Command="{Binding BrowseFolderCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Error de validación -->
+            <Border Grid.Row="1" Style="{StaticResource Panel.Error}" Margin="0,16,0,0" Visibility="{Binding SourceError, Converter={StaticResource NullToVis}}">
+                <DockPanel>
+                    <ui:Icon Text="&#xEA39;" Foreground="{StaticResource B.Error}" Margin="0,0,10,0" VerticalAlignment="Top" />
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource B.ErrorText}"><Run Text="No se puede usar «" /><Run Text="{Binding SourceName, Mode=OneWay}" /><Run Text="»" /></TextBlock>
+                        <TextBlock Text="{Binding SourceError}" Foreground="{StaticResource B.ErrorText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Recientes -->
+            <StackPanel Grid.Row="2" Margin="0,28,0,0">
+                <TextBlock Text="Informes recientes" Style="{StaticResource T.Subtitle}" />
+                <TextBlock Text="Aún no ha abierto ningún informe. Los últimos utilizados aparecerán aquí." Style="{StaticResource T.Secondary}" Margin="0,8,0,0"
+                           Visibility="{Binding RecentReports.Count, Converter={StaticResource NullToVisInv}}" />
+                <ItemsControl ItemsSource="{Binding RecentReports}" Margin="0,10,0,0" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                    Margin="0,0,10,10" HorizontalContentAlignment="Stretch" Padding="14,10" ToolTip="{Binding}">
+                                <DockPanel>
+                                    <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource B.SurfaceSunken}" DockPanel.Dock="Left">
+                                        <ui:Icon Text="&#xE8A5;" Foreground="{StaticResource B.TextSecondary}" />
+                                    </Border>
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Converter={x:Static ui:PathParts.FileName}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Converter={x:Static ui:PathParts.Folder}}" Style="{StaticResource T.Caption}" TextTrimming="CharacterEllipsis" FontWeight="Normal" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,278 @@
+<UserControl x:Class="BrandStudio.App.Views.Wizard.LogosTextsStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Checker" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderBrush" Value="{StaticResource B.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <DrawingBrush Viewport="0,0,16,16" ViewportUnits="Absolute" TileMode="Tile">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0Z" />
+                                <GeometryDrawing Brush="#EEF1F5" Geometry="M0,0 H8 V8 H0Z M8,8 H16 V16 H8Z" />
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="40,20,40,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabLogos" Style="{StaticResource Segment}" Content="Logotipos e imágenes" ui:Ui.Icon="&#xEB9F;" GroupName="lt" IsChecked="True" />
+                <RadioButton x:Name="TabTexts" Style="{StaticResource Segment}" Content="Textos" ui:Ui.Icon="&#xE8D2;" GroupName="lt" />
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Logotipos ===== -->
+        <Grid Grid.Row="1" Visibility="{Binding IsChecked, ElementName=TabLogos, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="380" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="18,14,18,8">
+                        <TextBlock Style="{StaticResource T.Subtitle}"><Run Text="Imágenes detectadas (" /><Run Text="{Binding ImageRows.Count, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+                        <DockPanel Margin="0,6,0,0">
+                            <Button DockPanel.Dock="Right" Content="Sustituir todos…" ui:Ui.Icon="&#xE8B3;" Command="{Binding ReplaceAllLogosCommand}" Margin="8,0,0,0"
+                                    AutomationProperties.Name="Sustituir todos los logos" ToolTip="Aplica el mismo logotipo a todas las imágenes candidatas en todas las páginas" />
+                            <CheckBox Content="Solo candidatos a logotipo" IsChecked="{Binding ShowOnlyLogos}" VerticalAlignment="Center" FontSize="12.5" />
+                        </DockPanel>
+                    </StackPanel>
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ImageRows.Count, Converter={StaticResource NullToVisInv}}">
+                            <ui:Icon Text="&#xEB9F;" FontSize="30" Foreground="{StaticResource B.TextTertiary}" />
+                            <TextBlock Text="El informe no contiene imágenes" Style="{StaticResource T.Subtitle}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                            <TextBlock Text="Puede continuar con la sustitución de textos." Style="{StaticResource T.Secondary}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding ImagesView}" SelectedItem="{Binding SelectedImage}" Margin="10,0,10,10" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="False" AutomationProperties.Name="Imágenes detectadas">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="178">
+                                        <Grid>
+                                            <Border Style="{StaticResource Checker}" Height="104">
+                                                <Image Source="{Binding Thumbnail}" Margin="10" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Border>
+                                            <Border Style="{StaticResource Badge}" Margin="6" VerticalAlignment="Top" HorizontalAlignment="Left" Background="{StaticResource B.AccentSoftStrong}"
+                                                    Visibility="{Binding IsLikelyLogo, Converter={StaticResource BoolToVis}}" ToolTip="{Binding ConfidenceReasons}">
+                                                <TextBlock Style="{StaticResource BadgeText}" Foreground="{StaticResource B.Text}"><Run Text="Logotipo · " /><Run Text="{Binding ConfidenceLabel, Mode=OneWay}" /></TextBlock>
+                                            </Border>
+                                            <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource B.Success}" Margin="6" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                                    Visibility="{Binding NewImage, Converter={StaticResource NullToVis}}" ToolTip="Se sustituirá">
+                                                <ui:Icon Text="&#xE73E;" FontSize="11" Foreground="White" />
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                        <TextBlock Style="{StaticResource T.Caption}" Margin="2,1,0,2" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Format, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Dimensions, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding References, Mode=OneWay}" /><Run Text=" ref." />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- Detalle y sustitución -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource Card}" Padding="18" VerticalAlignment="Top">
+                    <Grid>
+                        <TextBlock Text="Seleccione una imagen de la galería." Style="{StaticResource T.Secondary}" Visibility="{Binding SelectedImage, Converter={StaticResource NullToVisInv}}" />
+                        <StackPanel Visibility="{Binding SelectedImage, Converter={StaticResource NullToVis}}">
+                            <TextBlock Text="{Binding SelectedImage.Name}" Style="{StaticResource T.Subtitle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                <Run Text="{Binding SelectedImage.Format, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedImage.Dimensions, Mode=OneWay}" /><Run Text=" px · " /><Run Text="{Binding SelectedImage.Size, Mode=OneWay, Converter={StaticResource FileSize}}" /><Run Text=" · " /><Run Text="{Binding SelectedImage.References, Mode=OneWay}" /><Run Text=" referencia(s)" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"><Run Text="Páginas: " /><Run Text="{Binding SelectedImage.Pages, Mode=OneWay}" /></TextBlock>
+                            <TextBlock Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"><Run Text="Confianza de logotipo: " /><Run Text="{Binding SelectedImage.ConfidenceLabel, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding SelectedImage.Confidence, Mode=OneWay, Converter={StaticResource PercentLabel}}" /><Run Text=")" /></TextBlock>
+
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Original" Style="{StaticResource T.Caption}" Margin="0,0,0,4" />
+                                    <Border Style="{StaticResource Checker}" Height="110">
+                                        <Image Source="{Binding SelectedImage.Thumbnail}" Margin="8" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                </StackPanel>
+                                <ui:Icon Grid.Column="1" Text="&#xE72A;" Foreground="{StaticResource B.TextTertiary}" Margin="0,18,0,0" />
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Resultado (mismo lienzo)" Style="{StaticResource T.Caption}" Margin="0,0,0,4" />
+                                    <Border Style="{StaticResource Checker}" Height="110">
+                                        <Grid>
+                                            <Image Source="{Binding SelectedImage.ComposedPreview}" Margin="8" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Image Source="{Binding SelectedImage.NewThumbnail}" Margin="8" RenderOptions.BitmapScalingMode="HighQuality"
+                                                   Visibility="{Binding SelectedImage.ComposedPreview, Converter={StaticResource NullToVisInv}}" />
+                                            <TextBlock Text="Sin sustitución" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Visibility="{Binding SelectedImage.NewImage, Converter={StaticResource NullToVisInv}}" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource T.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" Visibility="{Binding SelectedImage.NewImageName, Converter={StaticResource NullToVis}}">
+                                <Run Text="Nueva imagen: " /><Run Text="{Binding SelectedImage.NewImageName, Mode=OneWay}" />
+                            </TextBlock>
+
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Elegir imagen…" ui:Ui.Icon="&#xE8E5;" Style="{StaticResource Btn.Primary}" Command="{Binding ChooseReplacementCommand}" Margin="0,0,6,6" />
+                                <Button Content="Logotipo del perfil" ui:Ui.Icon="&#xE716;" Command="{Binding UseProfileLogoCommand}" Margin="0,0,6,6"
+                                        Visibility="{Binding SelectedProfile, Converter={StaticResource NullToVis}}" />
+                                <Button Content="Quitar" Style="{StaticResource Btn.Subtle}" Command="{Binding ClearReplacementCommand}" Margin="0,0,6,6"
+                                        Visibility="{Binding SelectedImage.NewImage, Converter={StaticResource NullToVis}}" />
+                            </WrapPanel>
+                            <CheckBox Content="Sustituir esta imagen" IsChecked="{Binding SelectedImage.Replace}" Margin="0,6,0,0" IsEnabled="{Binding SelectedImage.NewImage, Converter={StaticResource NullToBool}}" />
+
+                            <TextBlock Text="Ajuste" Style="{StaticResource T.Label}" Margin="0,16,0,6" />
+                            <ComboBox ItemsSource="{Binding FitModes}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding SelectedImage.Fit}" AutomationProperties.Name="Modo de ajuste" />
+                            <DockPanel Margin="0,12,0,0">
+                                <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" FontWeight="SemiBold"><Run Text="{Binding SelectedImage.Margin, Mode=OneWay, StringFormat=0}" /><Run Text=" %" /></TextBlock>
+                                <TextBlock Text="Margen transparente" Style="{StaticResource T.Caption}" Width="130" VerticalAlignment="Center" />
+                                <Slider Minimum="0" Maximum="30" Value="{Binding SelectedImage.Margin}" IsSnapToTickEnabled="True" TickFrequency="1" AutomationProperties.Name="Margen transparente" />
+                            </DockPanel>
+                            <Border Style="{StaticResource Panel.Info}" Margin="0,14,0,0">
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource B.InfoText}"
+                                           Text="El logotipo nunca se deforma: se compone en un lienzo transparente con las dimensiones de la imagen original, manteniendo la posición y el tamaño del visual. Si la imagen la comparten elementos excluidos, se crea una copia independiente." />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ===== Textos ===== -->
+        <Grid Grid.Row="1" Visibility="{Binding IsChecked, ElementName=TabTexts, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="440" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="18">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Reglas de sustitución" Style="{StaticResource T.Subtitle}" />
+                        <TextBlock Text="Solo se modifican textos estáticos visibles. Nunca se tocan tablas, columnas, medidas, DAX, consultas ni identificadores." Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Button Content="Añadir regla" ui:Ui.Icon="&#xE710;" HorizontalAlignment="Left" Command="{Binding AddTextRuleCommand}" />
+                        <CheckBox Content="Incluir nombres visibles de páginas" IsChecked="{Binding IncludePageNames}" Margin="0,14,0,0"
+                                  ToolTip="Se conserva el identificador interno de la página y sus referencias de navegación." />
+                    </StackPanel>
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding TextRules.Count, Converter={StaticResource NullToVisInv}}">
+                            <TextBlock Text="Sin reglas de texto" Style="{StaticResource T.Subtitle}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Por ejemplo: «Empresa ABC» → «Empresa XYZ»." Style="{StaticResource T.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding TextRules}">
+                            <ItemsControl.Template>
+                                <ControlTemplate><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter /></ScrollViewer></ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Card.Flat}" Margin="0,0,0,10" Padding="12">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE74D;" Width="28" Height="28" ToolTip="Eliminar regla" AutomationProperties.Name="Eliminar regla"
+                                                        Command="{Binding DataContext.RemoveTextRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Enabled}" Style="{StaticResource Switch}" Margin="0,0,8,0" ToolTip="Activar o desactivar la regla" AutomationProperties.Name="Regla activa" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="26" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Placeholder="Buscar" AutomationProperties.Name="Texto a buscar" />
+                                                    <ui:Icon Grid.Column="1" Text="&#xE72A;" FontSize="12" Foreground="{StaticResource B.TextTertiary}" />
+                                                    <TextBox Grid.Column="2" Text="{Binding Replace, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Placeholder="Reemplazar por" AutomationProperties.Name="Texto de reemplazo" />
+                                                </Grid>
+                                            </DockPanel>
+                                            <WrapPanel Margin="0,10,0,0">
+                                                <CheckBox Content="Mayúsculas/minúsculas" IsChecked="{Binding MatchCase}" Margin="0,0,14,0" FontSize="12.5" />
+                                                <CheckBox Content="Palabra completa" IsChecked="{Binding WholeWord}" Margin="0,0,14,0" FontSize="12.5" />
+                                                <CheckBox Content="Texto exacto" IsChecked="{Binding ExactMatch}" FontSize="12.5" ToolTip="Solo cuando el texto completo coincide" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="18,14,18,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource Btn.Subtle}" Content="Todas" Command="{Binding SelectAllMatchesCommand}" CommandParameter="true" />
+                            <Button Style="{StaticResource Btn.Subtle}" Content="Ninguna" Command="{Binding SelectAllMatchesCommand}" CommandParameter="false" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource T.Subtitle}"><Run Text="Coincidencias (" /><Run Text="{Binding SelectedTextMatches, Mode=OneWay}" /><Run Text=" de " /><Run Text="{Binding TextMatches.Count, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+                            <TextBlock Style="{StaticResource T.Caption}" Foreground="{StaticResource B.WarningText}" Visibility="{Binding OverflowCount, Converter={StaticResource NullToVis}}">
+                                <Run Text="{Binding OverflowCount, Mode=OneWay}" /><Run Text=" con posible desbordamiento de texto" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid>
+                        <TextBlock Text="Las coincidencias aparecerán aquí al escribir una regla." Style="{StaticResource T.Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="{Binding TextMatches.Count, Converter={StaticResource NullToVisInv}}" />
+                        <DataGrid ItemsSource="{Binding TextMatches}" Margin="8,0,8,8" RowHeight="46" AutomationProperties.Name="Coincidencias de texto">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="40">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Incluir coincidencia" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Ubicación" Width="0.9*" SortMemberPath="Location">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Location}" />
+                                                <TextBlock Text="{Binding Kind}" Style="{StaticResource T.Caption}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Texto original" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Before}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Before}" Foreground="{StaticResource B.TextSecondary}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Texto nuevo" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:Icon Text="&#xE7BA;" FontSize="12" Foreground="{StaticResource B.Warning}" Margin="0,0,6,0"
+                                                           Visibility="{Binding Overflow, Converter={StaticResource BoolToVis}}" ToolTip="{Binding OverflowReason}" />
+                                                <TextBlock Text="{Binding After}" TextTrimming="CharacterEllipsis" ToolTip="{Binding After}" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

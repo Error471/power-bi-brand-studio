@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BrandStudio.App</RootNamespace>
+    <AssemblyName>PowerBIBrandStudio</AssemblyName>
+    <ApplicationIcon>Assets\application.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Power BI Brand Studio</AssemblyTitle>
+    <Description>Personalización corporativa de informes Power BI</Description>
+    <Copyright>© 2026 Power BI Brand Studio</Copyright>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.1" />
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BrandStudio.Core\BrandStudio.Core.csproj" />
+    <ProjectReference Include="..\BrandStudio.Automation\BrandStudio.Automation.csproj" />
+    <ProjectReference Include="..\BrandStudio.Infrastructure\BrandStudio.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\application.ico" />
+  </ItemGroup>
+</Project>

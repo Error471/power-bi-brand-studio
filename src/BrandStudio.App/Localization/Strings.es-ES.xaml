@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Cadenas de interfaz en español (idioma predeterminado). Añadir un idioma = copiar este archivo como Strings.<cultura>.xaml -->
+    <sys:String x:Key="S.AppName">Power BI Brand Studio</sys:String>
+    <sys:String x:Key="S.Nav.Home">Inicio</sys:String>
+    <sys:String x:Key="S.Nav.NewReport">Nuevo informe</sys:String>
+    <sys:String x:Key="S.Nav.Clients">Clientes</sys:String>
+    <sys:String x:Key="S.Nav.Themes">Temas</sys:String>
+    <sys:String x:Key="S.Nav.History">Historial</sys:String>
+    <sys:String x:Key="S.Nav.Settings">Configuración</sys:String>
+    <sys:String x:Key="S.Nav.Diagnostics">Diagnóstico</sys:String>
+    <sys:String x:Key="S.Nav.About">Acerca de</sys:String>
+    <sys:String x:Key="S.Common.Save">Guardar</sys:String>
+    <sys:String x:Key="S.Common.Cancel">Cancelar</sys:String>
+    <sys:String x:Key="S.Common.Delete">Eliminar</sys:String>
+    <sys:String x:Key="S.Common.Import">Importar</sys:String>
+    <sys:String x:Key="S.Common.Export">Exportar</sys:String>
+    <sys:String x:Key="S.Common.Next">Siguiente</sys:String>
+    <sys:String x:Key="S.Common.Back">Atrás</sys:String>
+    <sys:String x:Key="S.Common.Search">Buscar…</sys:String>
+    <sys:String x:Key="S.Common.Continue">Continuar</sys:String>
+    <sys:String x:Key="S.Common.Close">Cerrar</sys:String>
+    <sys:String x:Key="S.Footer.Local">Procesamiento 100 % local · sin conexión</sys:String>
+</ResourceDictionary>

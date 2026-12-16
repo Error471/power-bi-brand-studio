@@ -1,0 +1,133 @@
+<UserControl x:Class="BrandStudio.App.Views.Wizard.ClientStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls"
+             xmlns:proc="clr-namespace:BrandStudio.Core.Processing;assembly=BrandStudio.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="40,28,40,28">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="340" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="1.2*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Perfil corporativo -->
+            <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Subtle}" Content="Gestionar" ui:Ui.Icon="&#xE716;" Command="{Binding ManageProfilesCommand}" />
+                        <StackPanel>
+                            <TextBlock Text="Perfil corporativo" Style="{StaticResource T.Subtitle}" />
+                            <TextBlock Text="Aplica colores, logotipos, textos y excepciones guardados para el cliente." Style="{StaticResource T.Secondary}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <RadioButton Style="{StaticResource ChoiceCard}" Margin="0,16,0,8" GroupName="profile" Command="{Binding UseManualConfigurationCommand}"
+                                 IsChecked="{Binding IsManual, Mode=OneWay}">
+                        <DockPanel>
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource B.SurfaceSunken}" DockPanel.Dock="Left">
+                                <ui:Icon Text="&#xE70F;" Foreground="{StaticResource B.TextSecondary}" />
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Configuración manual" FontWeight="SemiBold" />
+                                <TextBlock Text="Defina colores, logotipos y textos en los pasos siguientes." Style="{StaticResource T.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </RadioButton>
+
+                    <TextBlock Text="Perfiles guardados" Style="{StaticResource T.Overline}" Margin="2,10,0,6" Visibility="{Binding Profiles.Count, Converter={StaticResource NullToVis}}" />
+                    <Border Style="{StaticResource Panel.Info}" Margin="0,10,0,0" Visibility="{Binding Profiles.Count, Converter={StaticResource NullToVisInv}}">
+                        <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource B.InfoText}"
+                                   Text="Aún no hay perfiles de cliente. Configure este informe manualmente y guárdelo como perfil al final del asistente para reutilizarlo." />
+                    </Border>
+                    <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" MaxHeight="380" AutomationProperties.Name="Perfiles guardados">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Border Width="36" Height="36" CornerRadius="10" Background="{Binding Palette.Primary, Converter={StaticResource HexToBrush}}" DockPanel.Dock="Left">
+                                        <TextBlock Text="{Binding ClientName, Converter={x:Static ui:Initials.Instance}}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{Binding Palette.Primary, Converter={StaticResource ContrastFg}}" />
+                                    </Border>
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ClientName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Style="{StaticResource T.Caption}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Logos.Count, Mode=OneWay}" /><Run Text=" logotipos · " /><Run Text="{Binding ColorMappings.Count, Mode=OneWay}" /><Run Text=" colores · modificado " /><Run Text="{Binding ModifiedAt, Mode=OneWay, StringFormat=d}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Cliente y salida -->
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Cliente" Style="{StaticResource T.Subtitle}" />
+                        <TextBlock Text="Nombre del cliente" Style="{StaticResource T.Label}" Margin="0,14,0,6" />
+                        <TextBox Text="{Binding ClientName, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Placeholder="Por ejemplo: Empresa XYZ" AutomationProperties.Name="Nombre del cliente" />
+                        <TextBlock Text="Se usa en el nombre del archivo generado, en el historial y en el informe de modificaciones." Style="{StaticResource T.Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Archivo de salida" Style="{StaticResource T.Subtitle}" />
+                        <TextBlock Text="Carpeta de destino" Style="{StaticResource T.Label}" Margin="0,14,0,6" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Examinar…" Margin="8,0,0,0" Command="{Binding BrowseOutputFolderCommand}" />
+                            <TextBox Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Carpeta de destino" />
+                        </DockPanel>
+                        <DockPanel Margin="0,14,0,6">
+                            <CheckBox DockPanel.Dock="Right" Content="Nombre automático" IsChecked="{Binding AutoName}" />
+                            <TextBlock Text="Nombre del archivo" Style="{StaticResource T.Label}" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBox Text="{Binding OutputFileName, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding AutoName}" AutomationProperties.Name="Nombre del archivo" />
+                        <StackPanel Visibility="{Binding AutoName, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Patrón de nombre" Style="{StaticResource T.Label}" Margin="0,14,0,6" />
+                            <TextBox Text="{Binding NamingPattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource F.Mono}" AutomationProperties.Name="Patrón de nombre" />
+                            <ItemsControl ItemsSource="{Binding NamingTokens}" Margin="0,8,0,0" Focusable="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Margin="0,0,6,6" ToolTip="{Binding Description}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Token}" FontFamily="{StaticResource F.Mono}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Border Style="{StaticResource Panel.Warning}" Margin="0,12,0,0" Visibility="{Binding OutputExists, Converter={StaticResource BoolToVis}}">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource B.WarningText}"
+                                       Text="Ya existe un archivo con este nombre. Según la política de sobrescritura configurada, se creará un nombre único o se pedirá confirmación; nunca se sobrescribe sin avisar." />
+                        </Border>
+                        <TextBlock Style="{StaticResource T.Caption}" Margin="0,10,0,0" TextWrapping="Wrap">
+                            <Run Text="Se generará:" /> <Run Text="{Binding OutputPathPreview, Mode=OneWay}" FontFamily="{StaticResource F.Mono}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Validación del informe generado" Style="{StaticResource T.Subtitle}" />
+                        <StackPanel Margin="0,12,0,0">
+                            <RadioButton Content="Abrir y guardar en Power BI Desktop (recomendado)" GroupName="val" Margin="0,0,0,8"
+                                         IsChecked="{Binding ValidationLevel, Converter={StaticResource EqualsConv}, ConverterParameter={x:Static proc:ValidationLevel.OpenAndSaveInDesktop}}" />
+                            <RadioButton Content="Abrir en Power BI Desktop" GroupName="val" Margin="0,0,0,8"
+                                         IsChecked="{Binding ValidationLevel, Converter={StaticResource EqualsConv}, ConverterParameter={x:Static proc:ValidationLevel.OpenInDesktop}}" />
+                            <RadioButton Content="Solo validación estructural local" GroupName="val"
+                                         IsChecked="{Binding ValidationLevel, Converter={StaticResource EqualsConv}, ConverterParameter={x:Static proc:ValidationLevel.Structural}}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ValidationDescription}" Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <Border Style="{StaticResource Panel.Warning}" Margin="0,10,0,0" Visibility="{Binding DesktopAvailable, Converter={StaticResource BoolToVisInv}}">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource B.WarningText}"
+                                       Text="No se ha detectado Power BI Desktop. Se realizará la validación estructural y el resultado quedará pendiente de validación manual." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

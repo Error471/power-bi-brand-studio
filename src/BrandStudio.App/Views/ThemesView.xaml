@@ -1,0 +1,526 @@
+<UserControl x:Class="BrandStudio.App.Views.ThemesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:BrandStudio.App.ViewModels"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Subtitle}">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="SectionHint" TargetType="TextBlock" BasedOn="{StaticResource T.Secondary}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style x:Key="TSegment" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+            <Setter Property="Padding" Value="14,6" />
+        </Style>
+        <Style x:Key="SmallSubtle" TargetType="Button" BasedOn="{StaticResource Btn.Subtle}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <DataTemplate x:Key="NameItem"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+        <DataTemplate x:Key="ProfileItem"><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+
+        <!-- Opción del panel de creación -->
+        <Style x:Key="CreateOption" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.Hover}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderStrong}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Focus}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid Margin="40,32,40,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,22">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Importar JSON" ui:Ui.Icon="&#xE8B5;" Command="{Binding ImportCommand}" ToolTip="Importar uno o varios temas JSON a la biblioteca" />
+                    <Button Content="Nuevo tema" ui:Ui.Icon="&#xE710;" Style="{StaticResource Btn.Primary}" Margin="10,0,0,0" Command="{Binding OpenCreateCommand}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource T.PageTitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Estado vacío -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="48" VerticalAlignment="Top" Margin="0,8,0,0">
+                <Border.Visibility>
+                    <MultiBinding Converter="{x:Static vm:ClientsVisibility.NoProfilesNoEditor}">
+                        <Binding Path="HasThemes" />
+                        <Binding Path="HasEditor" />
+                    </MultiBinding>
+                </Border.Visibility>
+                <StackPanel HorizontalAlignment="Center" MaxWidth="540">
+                    <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource B.AccentSoft}" HorizontalAlignment="Center">
+                        <ui:Icon Text="&#xE790;" FontSize="26" Foreground="{StaticResource B.AccentText}" />
+                    </Border>
+                    <TextBlock Text="La biblioteca de temas está vacía" Style="{StaticResource T.Title}" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                    <TextBlock Style="{StaticResource T.Secondary}" TextAlignment="Center" Margin="0,8,0,0"
+                               Text="Cree un tema JSON de Power BI o importe uno existente." />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Button Content="Crear un tema" ui:Ui.Icon="&#xE710;" Style="{StaticResource Btn.Primary}" Command="{Binding OpenCreateCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.Visibility>
+                    <MultiBinding Converter="{x:Static vm:ClientsVisibility.HasContent}">
+                        <Binding Path="HasThemes" />
+                        <Binding Path="HasEditor" />
+                    </MultiBinding>
+                </Grid.Visibility>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Biblioteca -->
+                <Border Style="{StaticResource Card}" Padding="12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="4,4,4,10">
+                            <TextBox Style="{StaticResource TextBox.Search}" ui:Ui.Placeholder="Buscar temas…" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar temas" />
+                            <TextBlock Text="{Binding CountLabel}" Style="{StaticResource T.Caption}" Margin="2,10,0,0" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Ningún tema coincide con la búsqueda." Style="{StaticResource T.Secondary}" Margin="6,8"
+                                   Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVis}}" />
+                        <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Biblioteca de temas" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ThemeListItem}">
+                                    <StackPanel AutomationProperties.Name="{Binding Name}">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource T.Caption}" Margin="0,2,0,0" />
+                                        <Border CornerRadius="4" Margin="0,8,0,2" Height="10" ClipToBounds="True" HorizontalAlignment="Left" Width="200">
+                                            <ItemsControl ItemsSource="{Binding Colors}" Focusable="False">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate><Border Background="{Binding Converter={StaticResource HexToBrush}}" /></DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <!-- Editor -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0" Visibility="{Binding HasEditor, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="24,20,20,0">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                        <Button Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE8C8;" ToolTip="Duplicar tema" AutomationProperties.Name="Duplicar tema" Command="{Binding DuplicateCommand}" />
+                                        <Button Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE74D;" ToolTip="Eliminar tema" AutomationProperties.Name="Eliminar tema" Command="{Binding DeleteCommand}" Margin="2,0,12,0" />
+                                        <Button Content="Exportar JSON" ui:Ui.Icon="&#xEDE1;" Command="{Binding ExportCommand}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding ThemeName}" Style="{StaticResource T.Title}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                                            <Border Style="{StaticResource Badge}" Background="{StaticResource B.WarningSoft}" Margin="10,2,0,0" Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Cambios sin guardar" Style="{StaticResource BadgeText}" Foreground="{StaticResource B.WarningText}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <Border Style="{StaticResource Badge}" Background="{Binding ValidationStatus, Converter={StaticResource StatusBg}}">
+                                                <TextBlock Text="{Binding ValidationSummary}" Style="{StaticResource BadgeText}" Foreground="{Binding ValidationStatus, Converter={StaticResource StatusFg}}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding FileLabel}" Style="{StaticResource T.Caption}" Margin="10,0,0,0"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="460" ToolTip="{Binding FilePath}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Style="{StaticResource SegmentHost}" Margin="0,18,0,0" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource TSegment}" Content="Editor visual" GroupName="tsec"
+                                                     IsChecked="{Binding Section, Converter={StaticResource EqualsConv}, ConverterParameter=Visual}" />
+                                        <RadioButton Style="{StaticResource TSegment}" Content="JSON avanzado" GroupName="tsec"
+                                                     IsChecked="{Binding Section, Converter={StaticResource EqualsConv}, ConverterParameter=Json}" />
+                                        <RadioButton Style="{StaticResource TSegment}" Content="Validación" GroupName="tsec"
+                                                     IsChecked="{Binding Section, Converter={StaticResource EqualsConv}, ConverterParameter=Validation}" />
+                                        <RadioButton Style="{StaticResource TSegment}" Content="Comparar y combinar" GroupName="tsec"
+                                                     IsChecked="{Binding Section, Converter={StaticResource EqualsConv}, ConverterParameter=Compare}" />
+                                    </StackPanel>
+                                </Border>
+                                <Separator Margin="-24,16,-20,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource B.Border}" BorderThickness="0,1,0,0" Padding="24,14,20,14" Background="{StaticResource B.SurfaceAlt}" CornerRadius="0,0,12,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Descartar" Style="{StaticResource Btn.Subtle}" Command="{Binding RevertCommand}" IsEnabled="{Binding IsDirty}" />
+                                    <Button Content="Guardar en la biblioteca" ui:Ui.Icon="&#xE74E;" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Icon Text="&#xE946;" FontSize="13" Foreground="{StaticResource B.TextSecondary}" />
+                                    <TextBlock Text="Las propiedades que no edite se conservan intactas." Style="{StaticResource T.Caption}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Grid>
+                            <!-- ============ EDITOR VISUAL ============ -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,20,24" Focusable="False"
+                                          Visibility="{Binding Section, Converter={StaticResource EqualsToVis}, ConverterParameter=Visual}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" MinWidth="300" />
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="250" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Nombre del tema" Style="{StaticResource T.Label}" />
+                                        <TextBox Text="{Binding ThemeName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del tema" MaxLength="120" />
+
+                                        <DockPanel Margin="0,22,0,4">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallSubtle}" Content="Añadir color" ui:Ui.Icon="&#xE710;" Command="{Binding AddDataColorCommand}" />
+                                            <TextBlock Text="Colores de datos (dataColors)" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                                        </DockPanel>
+                                        <TextBlock Text="Orden en que Power BI asigna los colores a las series. Use las flechas para reordenarlos." Style="{StaticResource SectionHint}" />
+                                        <ItemsControl ItemsSource="{Binding DataColors}" AlternationCount="1000" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ColorItem}">
+                                                    <Border Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="1" CornerRadius="8" Padding="10,3,4,3" Margin="0,0,0,6">
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Left" Width="22" VerticalAlignment="Center" Style="{StaticResource T.Caption}"
+                                                                       Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={x:Static vm:ClientsVisibility.OneBased}}" />
+                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <Button Style="{StaticResource Btn.Icon}" Width="28" Height="28" FontSize="11" ui:Ui.Icon="&#xE70E;" ToolTip="Subir" AutomationProperties.Name="Subir color"
+                                                                        Command="{Binding DataContext.MoveColorUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                                <Button Style="{StaticResource Btn.Icon}" Width="28" Height="28" FontSize="11" ui:Ui.Icon="&#xE70D;" ToolTip="Bajar" AutomationProperties.Name="Bajar color"
+                                                                        Command="{Binding DataContext.MoveColorDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                                <Button Style="{StaticResource Btn.Icon}" Width="28" Height="28" FontSize="11" ui:Ui.Icon="&#xE711;" ToolTip="Quitar" AutomationProperties.Name="Quitar color"
+                                                                        Command="{Binding DataContext.RemoveDataColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                            </StackPanel>
+                                                            <ui:ColorSwatchButton Color="{Binding Hex}" BorderThickness="0" Background="Transparent" HorizontalAlignment="Left" MinWidth="120" />
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="Sin colores de datos: Power BI usará los del tema base." Style="{StaticResource T.Caption}" Visibility="{Binding DataColors.Count, Converter={StaticResource NullToVisInv}}" />
+
+                                        <TextBlock Text="Colores del informe" Style="{StaticResource SectionTitle}" Margin="0,22,0,4" />
+                                        <TextBlock Text="Active una clave para definirla en el tema; las desactivadas se heredan del tema base de Power BI." Style="{StaticResource SectionHint}" />
+                                        <ItemsControl ItemsSource="{Binding ColorGroups}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ThemeColorGroup}">
+                                                    <StackPanel Margin="0,0,0,14">
+                                                        <TextBlock Text="{Binding Name}" Style="{StaticResource T.Overline}" Margin="0,0,0,6" />
+                                                        <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate><UniformGrid Columns="2" VerticalAlignment="Top" /></ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate DataType="{x:Type vm:ThemeColorKeyItem}">
+                                                                    <Border Background="{StaticResource B.SurfaceAlt}" CornerRadius="8" Padding="10,8" Margin="0,0,8,8">
+                                                                        <StackPanel>
+                                                                            <DockPanel>
+                                                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSet}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                                                          AutomationProperties.Name="{Binding Label}" ToolTip="Definir en el tema" />
+                                                                                <StackPanel VerticalAlignment="Center">
+                                                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" FontSize="12.5" ToolTip="{Binding Label}" />
+                                                                                    <TextBlock Text="{Binding Key}" FontFamily="{StaticResource F.Mono}" FontSize="10.5" Foreground="{StaticResource B.TextTertiary}" TextTrimming="CharacterEllipsis" />
+                                                                                </StackPanel>
+                                                                            </DockPanel>
+                                                                            <ui:ColorSwatchButton Color="{Binding Hex}" IsEnabled="{Binding IsSet}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                                                                                  Opacity="{Binding IsSet, Converter={x:Static vm:ClientsVisibility.DimIfFalse}}" />
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <!-- Vista previa esquemática -->
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Vista previa esquemática" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="Aproximación con los colores del tema; no es una representación real de Power BI." Style="{StaticResource SectionHint}" TextWrapping="Wrap" />
+                                        <Border CornerRadius="10" BorderBrush="{StaticResource B.Border}" BorderThickness="1" Background="{Binding PreviewBackground, Converter={StaticResource HexToBrush}}" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Ventas por región" FontWeight="SemiBold" Foreground="{Binding PreviewForeground, Converter={StaticResource HexToBrush}}" />
+                                                <TextBlock Text="Últimos 8 periodos" FontSize="11" Foreground="{Binding PreviewForeground, Converter={StaticResource HexToBrush}}" Opacity="0.7" Margin="0,2,0,10" />
+                                                <ItemsControl ItemsSource="{Binding PreviewBars}" Height="100" Focusable="False">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:PreviewBar}">
+                                                            <Border Height="{Binding Height}" VerticalAlignment="Bottom" Margin="3,0" CornerRadius="3,3,0,0" Background="{Binding Color, Converter={StaticResource HexToBrush}}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Border Height="1" Background="{Binding PreviewForeground, Converter={StaticResource HexToBrush}}" Opacity="0.25" Margin="0,0,0,12" />
+                                                <ItemsControl ItemsSource="{Binding PreviewPie}" Focusable="False">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                                <Border Width="10" Height="10" CornerRadius="5" Background="{Binding Converter={StaticResource HexToBrush}}" />
+                                                                <TextBlock Text="{Binding}" FontSize="11" Margin="8,0,0,0" FontFamily="{StaticResource F.Mono}"
+                                                                           Foreground="{Binding DataContext.PreviewForeground, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource HexToBrush}}" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Border Background="{Binding PreviewAccent, Converter={StaticResource HexToBrush}}" CornerRadius="4" Padding="8,4" Margin="0,10,0,0" HorizontalAlignment="Left">
+                                                    <TextBlock Text="Acento de tabla" FontSize="11" Foreground="{Binding PreviewAccent, Converter={StaticResource ContrastFg}}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Panel.Info}" Margin="0,14,0,0">
+                                            <TextBlock Text="{Binding UnknownSummary}" TextWrapping="Wrap" Foreground="{StaticResource B.InfoText}" FontSize="12.5" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </ScrollViewer>
+
+                            <!-- ============ JSON ============ -->
+                            <DockPanel Margin="24,20,20,20" Visibility="{Binding Section, Converter={StaticResource EqualsToVis}, ConverterParameter=Json}">
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Style="{StaticResource SmallSubtle}" Content="Formatear" ui:Ui.Icon="&#xE8E4;" Command="{Binding FormatJsonCommand}" />
+                                        <Button Style="{StaticResource SmallSubtle}" Content="Copiar" ui:Ui.Icon="&#xE8C8;" Command="{Binding CopyJsonCommand}" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="Edición directa del JSON. Los cambios se sincronizan con el editor visual en cuanto el JSON es válido." Style="{StaticResource T.Secondary}" FontSize="12.5"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel.Error}" Margin="0,10,0,0" Visibility="{Binding JsonError, Converter={StaticResource NullToVis}}">
+                                    <DockPanel>
+                                        <ui:Icon Text="&#xEA39;" Foreground="{StaticResource B.ErrorText}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                        <TextBlock Text="{Binding JsonError}" TextWrapping="Wrap" Foreground="{StaticResource B.ErrorText}" />
+                                    </DockPanel>
+                                </Border>
+                                <TextBox Style="{StaticResource TextBox.Code}" Text="{Binding JsonText, UpdateSourceTrigger=PropertyChanged}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                         AutomationProperties.Name="JSON del tema" />
+                            </DockPanel>
+
+                            <!-- ============ VALIDACIÓN ============ -->
+                            <DockPanel Margin="24,20,20,20" Visibility="{Binding Section, Converter={StaticResource EqualsToVis}, ConverterParameter=Validation}">
+                                <StackPanel DockPanel.Dock="Top">
+                                    <TextBlock Text="Validación estructural local" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="Comprueba tipos, colores HEX y la estructura de textClasses y visualStyles sin conexión a Internet." Style="{StaticResource SectionHint}" />
+                                    <UniformGrid Columns="3" Margin="0,0,0,16">
+                                        <Border Style="{StaticResource Card.Flat}" Margin="0,0,10,0">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding ErrorCount}" Style="{StaticResource T.Metric}" Foreground="{StaticResource B.ErrorText}" />
+                                                <TextBlock Text="Errores" Style="{StaticResource T.Caption}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card.Flat}" Margin="0,0,10,0">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding WarningCount}" Style="{StaticResource T.Metric}" Foreground="{StaticResource B.WarningText}" />
+                                                <TextBlock Text="Advertencias" Style="{StaticResource T.Caption}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card.Flat}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding InfoCount}" Style="{StaticResource T.Metric}" Foreground="{StaticResource B.InfoText}" />
+                                                <TextBlock Text="Propiedades conservadas sin validar" Style="{StaticResource T.Caption}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <Border Style="{StaticResource Panel.Success}" Visibility="{Binding Issues.Count, Converter={StaticResource NullToVisInv}}">
+                                        <TextBlock Text="No se han encontrado problemas en la estructura del tema." Foreground="{StaticResource B.SuccessText}" />
+                                    </Border>
+                                </StackPanel>
+                                <ListBox ItemsSource="{Binding Issues}" AutomationProperties.Name="Problemas de validación" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:IssueItem}">
+                                            <DockPanel AutomationProperties.Name="{Binding Message}">
+                                                <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="14" Background="{Binding Status, Converter={StaticResource StatusBg}}" VerticalAlignment="Top">
+                                                    <ui:Icon Text="{Binding Icon}" FontSize="12" Foreground="{Binding Status, Converter={StaticResource StatusFg}}" />
+                                                </Border>
+                                                <StackPanel Margin="12,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Severity}" FontWeight="SemiBold" Foreground="{Binding Status, Converter={StaticResource StatusFg}}" />
+                                                        <TextBlock Text="{Binding Path}" FontFamily="{StaticResource F.Mono}" FontSize="12" Foreground="{StaticResource B.TextSecondary}" Margin="10,1,0,0" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+
+                            <!-- ============ COMPARAR ============ -->
+                            <DockPanel Margin="24,20,20,20" Visibility="{Binding Section, Converter={StaticResource EqualsToVis}, ConverterParameter=Compare}">
+                                <StackPanel DockPanel.Dock="Top">
+                                    <TextBlock Text="Comparar con otro tema" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="A = tema en edición · B = tema seleccionado. Al combinar, las propiedades de B prevalecen y el resto de A se conserva." Style="{StaticResource SectionHint}" />
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                                            <Button Content="Desde archivo…" ui:Ui.Icon="&#xE8E5;" Command="{Binding CompareWithFileCommand}" />
+                                            <Button Content="Combinar B en A" ui:Ui.Icon="&#xEA3C;" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" Command="{Binding MergeOtherCommand}"
+                                                    IsEnabled="{Binding HasCompared}" />
+                                        </StackPanel>
+                                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding CompareWith}" ItemTemplate="{StaticResource NameItem}" AutomationProperties.Name="Tema B" />
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource T.Caption}" Margin="0,12,0,8" Visibility="{Binding HasCompared, Converter={StaticResource BoolToVis}}">
+                                        <Run Text="{Binding Differences.Count, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="diferencias con" /> <Run Text="{Binding CompareTitle, Mode=OneWay}" FontWeight="SemiBold" />
+                                    </TextBlock>
+                                    <TextBlock Text="Seleccione un tema de la biblioteca o un archivo para ver las diferencias." Style="{StaticResource T.Caption}" Margin="0,12,0,0"
+                                               Visibility="{Binding HasCompared, Converter={StaticResource BoolToVisInv}}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource Card.Flat}" Padding="0" Visibility="{Binding HasCompared, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Top" Margin="14,10,14,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="1.5*" />
+                                                <ColumnDefinition Width="1.5*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="PROPIEDAD" Style="{StaticResource T.Overline}" />
+                                            <TextBlock Grid.Column="1" Text="CAMBIO" Style="{StaticResource T.Overline}" />
+                                            <TextBlock Grid.Column="2" Text="A (ACTUAL)" Style="{StaticResource T.Overline}" />
+                                            <TextBlock Grid.Column="3" Text="B" Style="{StaticResource T.Overline}" />
+                                        </Grid>
+                                        <TextBlock DockPanel.Dock="Top" Text="Los dos temas son idénticos." Margin="14,4,14,12" Style="{StaticResource T.Secondary}"
+                                                   Visibility="{Binding Differences.Count, Converter={StaticResource NullToVisInv}}" />
+                                        <ListBox ItemsSource="{Binding Differences}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Diferencias"
+                                                 VirtualizingPanel.IsVirtualizing="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:DiffItem}">
+                                                    <Grid AutomationProperties.Name="{Binding Path}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="2*" />
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="1.5*" />
+                                                            <ColumnDefinition Width="1.5*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Path}" FontFamily="{StaticResource F.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" Margin="0,0,8,0" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource T.Caption}" />
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,8,0">
+                                                            <Border Width="12" Height="12" CornerRadius="3" Margin="0,0,6,0" Background="{Binding LeftColor, Converter={StaticResource HexToBrush}}"
+                                                                    Visibility="{Binding LeftColor, Converter={StaticResource NullToVis}}" />
+                                                            <TextBlock Text="{Binding Left}" FontFamily="{StaticResource F.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Left}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                                            <Border Width="12" Height="12" CornerRadius="3" Margin="0,0,6,0" Background="{Binding RightColor, Converter={StaticResource HexToBrush}}"
+                                                                    Visibility="{Binding RightColor, Converter={StaticResource NullToVis}}" />
+                                                            <TextBlock Text="{Binding Right}" FontFamily="{StaticResource F.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Right}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                            </DockPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Panel de creación -->
+        <Border Background="#80F7F8FA" Visibility="{Binding IsCreateOpen, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" Effect="{StaticResource E.Raised}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE711;" ToolTip="Cerrar" AutomationProperties.Name="Cerrar" Command="{Binding CloseCreateCommand}" IsCancel="True" />
+                        <TextBlock Text="Nuevo tema" Style="{StaticResource T.Subtitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="Elija el punto de partida. El tema se abrirá en el editor para revisarlo antes de guardarlo." Style="{StaticResource T.Secondary}" Margin="0,4,0,16" TextWrapping="Wrap" />
+
+                    <Button Style="{StaticResource CreateOption}" Command="{Binding CreateBlankCommand}" AutomationProperties.Name="Desde cero">
+                        <DockPanel>
+                            <ui:Icon Text="&#xE8A5;" FontSize="18" Foreground="{StaticResource B.AccentText}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <TextBlock Text="Desde cero" FontWeight="SemiBold" />
+                                <TextBlock Text="Paleta equilibrada de partida, con texto y fondo neutros." Style="{StaticResource T.Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+
+                    <Border Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,8,0,0">
+                        <DockPanel>
+                            <ui:Icon Text="&#xE716;" FontSize="18" Foreground="{StaticResource B.AccentText}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <TextBlock Text="Desde un perfil de cliente" FontWeight="SemiBold" />
+                                <TextBlock Text="Usa la paleta corporativa (y el tema asociado, si lo tiene)." Style="{StaticResource T.Caption}" />
+                                <DockPanel Margin="0,10,0,0" Visibility="{Binding Profiles.Count, Converter={StaticResource NullToVis}}">
+                                    <Button DockPanel.Dock="Right" Content="Crear" Margin="8,0,0,0" Command="{Binding CreateFromProfileCommand}" />
+                                    <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding PickedProfile}" ItemTemplate="{StaticResource ProfileItem}" AutomationProperties.Name="Perfil" />
+                                </DockPanel>
+                                <TextBlock Text="No hay perfiles: créelos en Clientes." Style="{StaticResource T.Caption}" Margin="0,6,0,0" Foreground="{StaticResource B.TextTertiary}"
+                                           Visibility="{Binding Profiles.Count, Converter={StaticResource NullToVisInv}}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,8,0,0">
+                        <DockPanel>
+                            <ui:Icon Text="&#xEB9F;" FontSize="18" Foreground="{StaticResource B.AccentText}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <TextBlock Text="Desde un logotipo" FontWeight="SemiBold" />
+                                <TextBlock Text="Extrae los colores predominantes de forma local (ignora la transparencia)." Style="{StaticResource T.Caption}" />
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Right" Content="Elegir imagen…" Margin="8,0,0,0" Command="{Binding CreateFromLogoCommand}" />
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding ExtractCount, StringFormat='{}{0} colores'}" Width="64" VerticalAlignment="Center" FontSize="12.5" />
+                                    <Slider Minimum="2" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding ExtractCount}" VerticalAlignment="Center" AutomationProperties.Name="Número de colores" />
+                                </DockPanel>
+                                <CheckBox Content="Excluir blancos, negros y grises" IsChecked="{Binding ExcludeNeutrals}" Margin="0,8,0,0" FontSize="12.5" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Button Style="{StaticResource CreateOption}" Command="{Binding ExtractFromReportCommand}" Margin="0,8,0,0" AutomationProperties.Name="Extraer de un informe">
+                        <DockPanel>
+                            <ui:Icon Text="&#xE9F9;" FontSize="18" Foreground="{StaticResource B.AccentText}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                            <StackPanel>
+                                <TextBlock Text="Extraer de un informe (.pbix / .pbip)" FontWeight="SemiBold" />
+                                <TextBlock Text="Lee el tema personalizado (o el base) sin modificar el archivo." Style="{StaticResource T.Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Operación en curso -->
+        <Border Background="#66F7F8FA" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,18" Effect="{StaticResource E.Raised}">
+                <StackPanel Orientation="Horizontal">
+                    <ProgressBar IsIndeterminate="True" Width="120" />
+                    <TextBlock Text="{Binding BusyText}" Margin="14,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

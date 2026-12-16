@@ -1,0 +1,30 @@
+Power BI Brand Studio
+Copyright (c) 2026. Todos los derechos reservados.
+
+Este software y su documentación son propiedad de su titular. Se concede permiso para usar y
+distribuir internamente el ejecutable sin modificar dentro de la organización titular y con
+sus clientes en el marco de la preparación de propuestas. No se concede ningún otro derecho
+de reproducción, modificación, sublicencia o distribución sin autorización escrita del titular.
+
+EL SOFTWARE SE PROPORCIONA «TAL CUAL», SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O IMPLÍCITAS.
+EN NINGÚN CASO EL TITULAR SERÁ RESPONSABLE DE DAÑOS DERIVADOS DEL USO DEL SOFTWARE.
+
+Power BI es una marca de Microsoft Corporation. Power BI Brand Studio no es un producto de
+Microsoft ni está afiliado a Microsoft.
+
+--------------------------------------------------------------------------------
+COMPONENTES DE TERCEROS INCLUIDOS EN EL EJECUTABLE
+--------------------------------------------------------------------------------
+
+.NET Runtime y Windows Presentation Foundation       MIT License, (c) .NET Foundation and Contributors
+CommunityToolkit.Mvvm                                MIT License, (c) .NET Foundation and Contributors
+Microsoft.Extensions.DependencyInjection             MIT License, (c) .NET Foundation and Contributors
+Microsoft.Data.Sqlite                                MIT License, (c) .NET Foundation and Contributors
+SQLitePCLRaw                                         Apache License 2.0, (c) Zumero, LLC
+SQLite                                               Dominio público
+SharpVectors (SharpVectors.Wpf)                      BSD 3-Clause License, (c) Elinam LLC and contributors
+
+Los textos completos de estas licencias están disponibles en los repositorios de cada proyecto
+(https://github.com/dotnet/runtime, https://github.com/dotnet/wpf,
+https://github.com/CommunityToolkit/dotnet, https://github.com/dotnet/efcore,
+https://github.com/ericsink/SQLitePCL.raw, https://github.com/ElinamLLC/SharpVectors).

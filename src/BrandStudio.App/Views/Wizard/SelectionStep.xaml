@@ -1,0 +1,147 @@
+<UserControl x:Class="BrandStudio.App.Views.Wizard.SelectionStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls"
+             xmlns:vm="clr-namespace:BrandStudio.App.ViewModels">
+    <Grid Margin="40,20,40,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="360" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Árbol -->
+        <Border Style="{StaticResource Card}" Padding="0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="16,14,16,8">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource Btn.Subtle}" Content="Todo" Command="{Binding SelectAllPagesCommand}" CommandParameter="true" />
+                            <Button Style="{StaticResource Btn.Subtle}" Content="Nada" Command="{Binding SelectAllPagesCommand}" CommandParameter="false" />
+                            <Button Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE8C4;" ToolTip="Expandir todo" AutomationProperties.Name="Expandir todo" Command="{Binding ExpandAllCommand}" CommandParameter="true" />
+                            <Button Style="{StaticResource Btn.Icon}" ui:Ui.Icon="&#xE8C5;" ToolTip="Contraer todo" AutomationProperties.Name="Contraer todo" Command="{Binding ExpandAllCommand}" CommandParameter="false" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource T.Subtitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                            <Run Text="{Binding SelectedPages, Mode=OneWay}" /><Run Text=" páginas · " /><Run Text="{Binding SelectedVisuals, Mode=OneWay}" /><Run Text=" de " /><Run Text="{Binding TotalVisuals, Mode=OneWay}" /><Run Text=" visuales seleccionados" />
+                        </TextBlock>
+                    </DockPanel>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="*" MaxWidth="200" /><ColumnDefinition Width="*" MaxWidth="200" /></Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource TextBox.Search}" Text="{Binding TreeSearch, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Placeholder="Buscar por nombre o identificador…" AutomationProperties.Name="Buscar páginas y visuales" />
+                        <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding VisualTypes}" SelectedItem="{Binding TypeFilter}" AutomationProperties.Name="Filtrar por tipo de visual" />
+                        <ComboBox Grid.Column="2" Margin="8,0,0,0" ItemsSource="{Binding ContentFilters}" SelectedItem="{Binding ContentFilter}" AutomationProperties.Name="Filtrar por contenido" />
+                    </Grid>
+                </StackPanel>
+                <TreeView ItemsSource="{Binding Tree}" Margin="8,0,8,8" AutomationProperties.Name="Páginas y visuales" SelectedItemChanged="OnSelectedItemChanged">
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                            <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVis}}" />
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="{x:Type vm:TreeNode}" ItemsSource="{Binding Children}">
+                            <DockPanel Background="Transparent" Height="30">
+                                <DockPanel.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Proteger o desproteger" Command="{Binding PlacementTarget.Tag.ToggleProtectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                        <MenuItem Header="Excluir todos los visuales de este tipo" Command="{Binding PlacementTarget.Tag.ExcludeVisualTypeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                    </ContextMenu>
+                                </DockPanel.ContextMenu>
+                                <DockPanel.Tag>
+                                    <Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                </DockPanel.Tag>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Icon Text="&#xE790;" FontSize="12" Foreground="{StaticResource B.TextTertiary}" Margin="6,0,0,0" ToolTip="Tiene colores" Visibility="{Binding HasColors, Converter={StaticResource BoolToVis}}" />
+                                    <ui:Icon Text="&#xEB9F;" FontSize="12" Foreground="{StaticResource B.TextTertiary}" Margin="6,0,0,0" ToolTip="Tiene imágenes" Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}" />
+                                    <ui:Icon Text="&#xE9D5;" FontSize="12" Foreground="{StaticResource B.Info}" Margin="6,0,0,0" ToolTip="Formato condicional (protegido)" Visibility="{Binding HasConditional, Converter={StaticResource BoolToVis}}" />
+                                    <ToggleButton IsChecked="{Binding IsProtected}" Margin="8,0,6,0" Width="26" Height="24" Cursor="Hand" ToolTip="Proteger: el visual no se modifica y conserva su apariencia aunque cambie el tema" AutomationProperties.Name="Proteger visual"
+                                                  Visibility="{Binding Kind, Converter={StaticResource EqualsToVis}, ConverterParameter=Visual}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="Bd" CornerRadius="5" Background="Transparent">
+                                                    <ui:Icon x:Name="G" Text="&#xE785;" FontSize="12" Foreground="{StaticResource B.TextTertiary}" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="G" Property="Text" Value="&#xE72E;" />
+                                                        <Setter TargetName="G" Property="Foreground" Value="{StaticResource B.WarningText}" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.WarningSoft}" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.Pressed}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </StackPanel>
+                                <CheckBox IsChecked="{Binding IsChecked}" IsThreeState="False" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" Click="OnCheckClick" />
+                                <ui:Icon Text="{Binding Glyph}" FontSize="13" Foreground="{StaticResource B.TextSecondary}" Margin="8,0,8,0" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Page"><Setter Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Report"><Setter Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsChecked}" Value="False"><Setter Property="Foreground" Value="{StaticResource B.TextTertiary}" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource T.Caption}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </DockPanel>
+        </Border>
+
+        <!-- Exclusiones -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Alcance" Style="{StaticResource T.Subtitle}" />
+                        <CheckBox Content="Incluir páginas ocultas" IsChecked="{Binding IncludeHiddenPages}" Margin="0,12,0,0" />
+                        <CheckBox Content="Incluir formato del informe y del lienzo" IsChecked="{Binding IncludeReportLevel}" Margin="0,8,0,0"
+                                  ToolTip="Fondos y formato definidos a nivel de informe (no de un visual concreto)." />
+                        <Border Style="{StaticResource Panel.Warning}" Margin="0,12,0,0" Visibility="{Binding ProtectedVisualCount, Converter={StaticResource NullToVis}}">
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource B.WarningText}">
+                                <Run Text="{Binding ProtectedVisualCount, Mode=OneWay}" /><Run Text=" visual(es) protegido(s): no se modifican y, si heredan colores del tema que cambian, se fija su color actual para conservar su apariencia." />
+                            </TextBlock>
+                        </Border>
+                        <TextBlock Text="Los visuales excluidos tampoco se ven alterados por los cambios globales del tema." Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="18" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Tipos de visual" Style="{StaticResource T.Subtitle}" />
+                        <TextBlock Text="Desmarque una categoría para no modificarla en ninguna página." Style="{StaticResource T.Caption}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Categories}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource T.Caption}" />
+                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding Included}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="18" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Elementos de formato" Style="{StaticResource T.Subtitle}" />
+                        <TextBlock Text="Partes que se personalizan en los visuales seleccionados." Style="{StaticResource T.Caption}" Margin="0,4,0,8" />
+                        <ItemsControl ItemsSource="{Binding Parts}" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><CheckBox Content="{Binding Name}" IsChecked="{Binding Included}" Margin="0,5,8,5" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

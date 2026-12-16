@@ -1,0 +1,161 @@
+<Window x:Class="BrandStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:BrandStudio.App.ViewModels"
+        xmlns:v="clr-namespace:BrandStudio.App.Views"
+        xmlns:ui="clr-namespace:BrandStudio.App.Controls"
+        Title="Power BI Brand Studio" Icon="Assets/application.ico"
+        Width="1360" Height="860" MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource B.Background}"
+        FontFamily="{StaticResource F.Text}" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display" AllowDrop="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WizardViewModel}"><v:WizardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ClientsViewModel}"><v:ClientsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ThemesViewModel}"><v:ThemesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><v:HistoryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DiagnosticsViewModel}"><v:DiagnosticsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}"><v:AboutView /></DataTemplate>
+    </Window.Resources>
+    <Border x:Name="Root">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Barra de título -->
+            <Grid Grid.Row="0" Background="{StaticResource B.Surface}">
+                <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Image Source="Assets/app64.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="{DynamicResource S.AppName}" Margin="10,0,0,0" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource Badge}" Margin="12,0,0,0" Background="{StaticResource B.SurfaceAlt}">
+                        <TextBlock Style="{StaticResource BadgeText}" Text="{Binding StorageMode}" FontSize="11" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource Btn.Caption}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimizar" />
+                    <Button x:Name="MaxButton" Style="{StaticResource Btn.Caption}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="Maximizar" />
+                    <Button Style="{StaticResource Btn.CaptionClose}" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="Cerrar" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Navegación lateral (contraíble: solo iconos; el ancho se anima desde el valor actual) -->
+                <Border x:Name="Sidebar" Width="240" Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,1,0"
+                        ui:Ui.Compact="{Binding IsNavCollapsed}" ClipToBounds="True">
+                    <DockPanel Margin="12,12,12,14">
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <Border Style="{StaticResource Card.Flat}" Padding="12,10" Cursor="Hand" MouseLeftButtonUp="OnDesktopStatusClick"
+                                    ToolTip="Estado de Power BI Desktop · abrir Diagnóstico">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource B.Warning}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DesktopInstalled}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource B.Success}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding DesktopStatus}" Margin="9,0,0,0" FontSize="12" Foreground="{StaticResource B.TextSecondary}" TextTrimming="CharacterEllipsis" MaxWidth="170"
+                                               Style="{StaticResource Nav.Label}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{DynamicResource S.Footer.Local}" Margin="4,10,0,0" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource T.Caption}">
+                                        <Style.Triggers>
+                                            <Trigger Property="ui:Ui.Compact" Value="True"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel KeyboardNavigation.DirectionalNavigation="Cycle">
+                            <Button Style="{StaticResource Nav.Toggle}" Command="{Binding ToggleNavCommand}" Margin="0,0,0,10" HorizontalAlignment="Left" />
+                            <TextBlock Text="GENERAL" Style="{StaticResource Nav.Overline}" Margin="10,0,0,8" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.Home}" ui:Ui.Icon="&#xE80F;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=Home, Mode=OneWay}" Tag="{x:Static vm:PageKey.Home}" Checked="OnNavChecked" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.NewReport}" ui:Ui.Icon="&#xE8A5;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=NewReport, Mode=OneWay}" Tag="{x:Static vm:PageKey.NewReport}" Checked="OnNavChecked" />
+                            <TextBlock Text="BIBLIOTECA" Style="{StaticResource Nav.Overline}" Margin="10,18,0,8" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.Clients}" ui:Ui.Icon="&#xE716;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=Clients, Mode=OneWay}" Tag="{x:Static vm:PageKey.Clients}" Checked="OnNavChecked" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.Themes}" ui:Ui.Icon="&#xE790;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=Themes, Mode=OneWay}" Tag="{x:Static vm:PageKey.Themes}" Checked="OnNavChecked" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.History}" ui:Ui.Icon="&#xE81C;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=History, Mode=OneWay}" Tag="{x:Static vm:PageKey.History}" Checked="OnNavChecked" />
+                            <TextBlock Text="APLICACIÓN" Style="{StaticResource Nav.Overline}" Margin="10,18,0,8" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.Settings}" ui:Ui.Icon="&#xE713;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=Settings, Mode=OneWay}" Tag="{x:Static vm:PageKey.Settings}" Checked="OnNavChecked" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.Diagnostics}" ui:Ui.Icon="&#xE9D9;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=Diagnostics, Mode=OneWay}" Tag="{x:Static vm:PageKey.Diagnostics}" Checked="OnNavChecked" />
+                            <RadioButton Style="{StaticResource Nav.Item}" Content="{DynamicResource S.Nav.About}" ui:Ui.Icon="&#xE946;" GroupName="nav"
+                                         IsChecked="{Binding CurrentKey, Converter={StaticResource EqualsConv}, ConverterParameter=About, Mode=OneWay}" Tag="{x:Static vm:PageKey.About}" Checked="OnNavChecked" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Contenido -->
+                <ContentControl Grid.Column="1" Content="{Binding Current}" Focusable="False" ui:Motion.Enter="True" />
+
+                <!-- Notificaciones -->
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,84" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:Toast}">
+                            <Border Background="#1F2937" CornerRadius="10" Padding="14,10" Margin="0,8,0,0" MaxWidth="420" Effect="{StaticResource E.Raised}"
+                                    ui:Motion.Appear="True" ui:Motion.AppearFrom="24,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Width="24" Height="24" Foreground="#CBD5E1" ui:Ui.Icon="&#xE711;" Margin="10,0,0,0"
+                                            Command="{Binding DataContext.DismissToastCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="Cerrar notificación" />
+                                    <ui:Icon x:Name="Glyph" DockPanel.Dock="Left" Text="&#xE946;" Foreground="#93C5FD" Margin="0,0,10,0" FontSize="14" />
+                                    <TextBlock Text="{Binding Message}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="Success">
+                                    <Setter TargetName="Glyph" Property="Text" Value="&#xE930;" />
+                                    <Setter TargetName="Glyph" Property="Foreground" Value="#86EFAC" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Warning">
+                                    <Setter TargetName="Glyph" Property="Text" Value="&#xE7BA;" />
+                                    <Setter TargetName="Glyph" Property="Foreground" Value="#FCD34D" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                    <Setter TargetName="Glyph" Property="Text" Value="&#xEA39;" />
+                                    <Setter TargetName="Glyph" Property="Foreground" Value="#FCA5A5" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Superposición de arrastrar y soltar -->
+                <Border x:Name="DropOverlay" Grid.ColumnSpan="2" Background="#E6F7F8FA" Visibility="Collapsed" IsHitTestVisible="False">
+                    <Border BorderBrush="{StaticResource B.Accent}" BorderThickness="2" CornerRadius="18" Margin="40" Background="#80FFFFFF">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <ui:Icon Text="&#xE898;" FontSize="40" Foreground="{StaticResource B.AccentText}" />
+                            <TextBlock Text="Suelte el informe para empezar" Style="{StaticResource T.Title}" Margin="0,14,0,0" HorizontalAlignment="Center" />
+                            <TextBlock Text="Archivos .pbix, proyectos .pbip o carpetas que los contengan" Style="{StaticResource T.Secondary}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

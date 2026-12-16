@@ -1,0 +1,18 @@
+bin/
+obj/
+dist/*.exe
+dist/*.pdb
+.vs/
+*.user
+TestResults/
+artifacts/
+.work/
+
+# Informes reales: nunca en el control de versiones (confidencialidad y tamaño)
+*.pbix
+*.abf
+
+artifacts/
+dist/*.exe
+dist/*.sha256
+dist/docs/

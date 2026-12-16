@@ -1,0 +1,200 @@
+<UserControl x:Class="BrandStudio.App.Views.WizardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BrandStudio.App.Controls"
+             xmlns:w="clr-namespace:BrandStudio.App.Views.Wizard">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StepImport"><w:ImportStep /></DataTemplate>
+        <DataTemplate x:Key="StepAnalysis"><w:AnalysisStep /></DataTemplate>
+        <DataTemplate x:Key="StepClient"><w:ClientStep /></DataTemplate>
+        <DataTemplate x:Key="StepColors"><w:ColorsStep /></DataTemplate>
+        <DataTemplate x:Key="StepLogos"><w:LogosTextsStep /></DataTemplate>
+        <DataTemplate x:Key="StepSelection"><w:SelectionStep /></DataTemplate>
+        <DataTemplate x:Key="StepReview"><w:ReviewStep /></DataTemplate>
+        <DataTemplate x:Key="ModeProcessing"><w:ProcessingView /></DataTemplate>
+        <DataTemplate x:Key="ModeResult"><w:ResultView /></DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabecera y pasos -->
+        <Border Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1" Padding="40,22,40,0">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding Mode, Converter={StaticResource EqualsToVis}, ConverterParameter=Editing}">
+                        <Border Style="{StaticResource Badge}" Visibility="{Binding SourcePath, Converter={StaticResource NullToVis}}" Margin="0,0,10,0" MaxWidth="320">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Icon Text="&#xE8A5;" FontSize="11" Margin="0,0,6,0" Foreground="{StaticResource B.TextSecondary}" />
+                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding SourceName}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource Btn.Subtle}" Content="Empezar de nuevo" ui:Ui.Icon="&#xE72C;" Command="{Binding StartOverCommand}"
+                                Visibility="{Binding SourcePath, Converter={StaticResource NullToVis}}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource T.PageTitle}" />
+                        <TextBlock Style="{StaticResource T.Secondary}" Margin="0,4,0,0">
+                            <Run Text="Paso" /> <Run Text="{Binding StepNumber, Mode=OneWay}" /> <Run Text="de 7 ·" /> <Run Text="{Binding StepTitle, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Indicador de pasos -->
+                <ItemsControl x:Name="Stepper" ItemsSource="{Binding Steps}" Margin="0,20,0,0" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button x:Name="Btn" Command="{Binding DataContext.GoToStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Index}"
+                                    Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}">
+                                <Button.Tag>
+                                    <MultiBinding Converter="{StaticResource StepState}">
+                                        <Binding Path="Index" />
+                                        <Binding Path="DataContext.Step" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        <Binding Path="DataContext.MaxReachedStep" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                    </MultiBinding>
+                                </Button.Tag>
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Grid Background="Transparent" Margin="0,0,26,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="3" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <!-- Círculo del paso: número centrado con el ancho completo del círculo y marca de
+                                                     completado dibujada (el glifo de la fuente de iconos quedaba pequeño y descentrado) -->
+                                                <Border x:Name="Dot" Width="26" Height="26" CornerRadius="13" Background="{StaticResource B.SurfaceSunken}"
+                                                        BorderThickness="1.5" BorderBrush="Transparent" SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                                    <Grid>
+                                                        <TextBlock x:Name="Num" Text="{Binding Index, Converter={StaticResource PlusOne}}" FontSize="12" FontWeight="SemiBold"
+                                                                   TextAlignment="Center" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="0,0,0,1"
+                                                                   TextOptions.TextFormattingMode="Display" Foreground="{StaticResource B.TextSecondary}" />
+                                                        <Path x:Name="Check" Data="M 0,4.2 L 3.4,7.6 L 10,1" Stroke="{StaticResource B.AccentText}" StrokeThickness="2"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock x:Name="Lbl" Text="{Binding Title}" Margin="9,0,0,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{StaticResource B.TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border x:Name="Bar" Grid.Row="1" CornerRadius="1.5" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                                                <Border.RenderTransform><ScaleTransform ScaleX="1" /></Border.RenderTransform>
+                                            </Border>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="compact">
+                                                <Setter TargetName="Lbl" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <Trigger Property="Tag" Value="done">
+                                                <Setter TargetName="Dot" Property="Background" Value="{StaticResource B.AccentSoftStrong}" />
+                                                <Setter TargetName="Dot" Property="BorderBrush" Value="{StaticResource B.Accent}" />
+                                                <Setter TargetName="Num" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="Lbl" Property="Foreground" Value="{StaticResource B.Text}" />
+                                            </Trigger>
+                                            <Trigger Property="Tag" Value="current">
+                                                <Setter TargetName="Dot" Property="Background" Value="{StaticResource B.Accent}" />
+                                                <Setter TargetName="Num" Property="Foreground" Value="{StaticResource B.Text}" />
+                                                <Setter TargetName="Lbl" Property="Foreground" Value="{StaticResource B.Text}" />
+                                                <Setter TargetName="Lbl" Property="FontWeight" Value="SemiBold" />
+                                                <Setter TargetName="Lbl" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="Bar" Property="Background" Value="{StaticResource B.Accent}" />
+                                                <!-- El subrayado del paso actual crece desde el centro al cambiar de paso -->
+                                                <Trigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="RenderTransform.ScaleX" From="0" To="1" Duration="0:0:0.32">
+                                                                <DoubleAnimation.EasingFunction><QuinticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </Trigger.EnterActions>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Cursor" Value="Arrow" />
+                                            </Trigger>
+                                            <MultiTrigger>
+                                                <MultiTrigger.Conditions>
+                                                    <Condition Property="IsMouseOver" Value="True" />
+                                                    <Condition Property="IsEnabled" Value="True" />
+                                                </MultiTrigger.Conditions>
+                                                <Setter TargetName="Lbl" Property="TextDecorations" Value="Underline" />
+                                            </MultiTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Contenido del paso -->
+        <ContentControl Grid.Row="1" Content="{Binding}" Focusable="False" ui:Motion.Enter="True">
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Setter Property="ContentTemplate" Value="{StaticResource StepImport}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Step}" Value="Analysis"><Setter Property="ContentTemplate" Value="{StaticResource StepAnalysis}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Step}" Value="Client"><Setter Property="ContentTemplate" Value="{StaticResource StepClient}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Step}" Value="Colors"><Setter Property="ContentTemplate" Value="{StaticResource StepColors}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Step}" Value="LogosTexts"><Setter Property="ContentTemplate" Value="{StaticResource StepLogos}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Step}" Value="Selection"><Setter Property="ContentTemplate" Value="{StaticResource StepSelection}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Step}" Value="Review"><Setter Property="ContentTemplate" Value="{StaticResource StepReview}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Mode}" Value="Processing"><Setter Property="ContentTemplate" Value="{StaticResource ModeProcessing}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Mode}" Value="Result"><Setter Property="ContentTemplate" Value="{StaticResource ModeResult}" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+
+        <!-- Pie de navegación -->
+        <Border Grid.Row="2" Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}" BorderThickness="0,1,0,0" Padding="40,12"
+                Visibility="{Binding Mode, Converter={StaticResource EqualsToVis}, ConverterParameter=Editing}">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="Atrás" ui:Ui.Icon="&#xE72B;" Command="{Binding BackCommand}" MinWidth="100" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Siguiente" Style="{StaticResource Btn.Primary}" Command="{Binding NextCommand}" MinWidth="120"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVisInv}}" />
+                    <Button Content="Abrir copia temporal en Power BI Desktop" ui:Ui.Icon="&#xE7B3;" Command="{Binding PreviewInDesktopCommand}" Margin="0,0,8,0"
+                            ToolTip="Genera una copia temporal con validación estructural y la abre en Power BI Desktop para revisar el resultado real antes de generar el definitivo."
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVis}}" />
+                    <Button Content="Generar informe" ui:Ui.Icon="&#xE768;" Style="{StaticResource Btn.Primary}" Command="{Binding GenerateCommand}" MinWidth="150"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <Border />
+            </DockPanel>
+        </Border>
+
+        <!-- Intervención manual en Power BI Desktop -->
+        <Border Grid.RowSpan="3" Background="#99F7F8FA" Visibility="{Binding Intervention, Converter={StaticResource NullToVis}}">
+            <Border Style="{StaticResource Card}" MaxWidth="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24" Effect="{StaticResource E.Raised}">
+                <StackPanel>
+                    <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource B.WarningSoft}" HorizontalAlignment="Left">
+                        <ui:Icon Text="&#xE7BA;" FontSize="20" Foreground="{StaticResource B.Warning}" />
+                    </Border>
+                    <TextBlock Text="{Binding Intervention.Title}" Style="{StaticResource T.Title}" Margin="0,16,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Intervention.Instructions}" Style="{StaticResource T.Secondary}" Margin="0,8,0,0" />
+                    <Border Style="{StaticResource Panel.Info}" Margin="0,14,0,0" Visibility="{Binding Intervention.DialogName, Converter={StaticResource NullToVis}}">
+                        <TextBlock TextWrapping="Wrap" FontSize="12.5"><Run Text="Ventana detectada:" FontWeight="SemiBold" /> <Run Text="{Binding Intervention.DialogName, Mode=OneWay}" /></TextBlock>
+                    </Border>
+                    <TextBlock Style="{StaticResource T.Caption}" TextWrapping="Wrap" Margin="0,14,0,0"
+                               Text="Brand Studio no introduce credenciales ni elige etiquetas de confidencialidad por usted. Complete la acción en Power BI Desktop y pulse «Continuar»." />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Cancelar procesamiento" Style="{StaticResource Btn.Danger}" Command="{Binding ResolveInterventionCommand}" CommandParameter="false" />
+                        <Button Content="Continuar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" Command="{Binding ResolveInterventionCommand}" CommandParameter="true" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

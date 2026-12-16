@@ -1,0 +1,125 @@
+{
+  "_descripcion": "Orden de las series de los visuales del informe de ejemplo por volumen (de mayor a menor), medido con Power BI Desktop sobre una copia del original: consulta DAX con el eje y la medida del visual y los filtros del informe, la página y el visual (lo mismo que muestra el gráfico). Solo se guarda el orden, no las cifras.",
+  "3519aa83fec2fe1bd2d7": {
+    "field": "LLAMADAS_TALKDESK.CSAT Score",
+    "order": [
+      "5",
+      "1",
+      "4",
+      "3",
+      "2"
+    ]
+  },
+  "dbf9e71615afed93109c": {
+    "field": "LLAMADAS_TALKDESK.Detractor/Promotor",
+    "order": [
+      "Promotor",
+      "Detractor",
+      "Pasivo"
+    ]
+  },
+  "0fec899d21a21b9900b5": {
+    "field": "TICKETS_CAU_UNICOS.Estado",
+    "order": [
+      "Cerrado",
+      "Resuelto",
+      "Escalado",
+      "Cancelado",
+      "Esperando por el cliente",
+      "En progreso",
+      "Abierta",
+      "Esperando la aprobación"
+    ]
+  },
+  "0411da37ab8702058020": {
+    "field": "TICKETS_CAU_UNICOS.Estado",
+    "order": [
+      "Esperando por el cliente",
+      "En progreso",
+      "Abierta",
+      "Esperando la aprobación"
+    ]
+  },
+  "0c70aa60120709527116": {
+    "field": "LLAMADAS_TALKDESK.Atendidas/Abandonadas",
+    "order": [
+      "Atendida",
+      "Abandonada"
+    ]
+  },
+  "3a430b309182a9a9525e": {
+    "field": "LLAMADAS_TALKDESK.Atendidas/Abandonadas",
+    "order": [
+      "Atendida",
+      "Abandonada"
+    ]
+  },
+  "7b360f93dae3643ae1c0": {
+    "field": "LLAMADAS_TALKDESK.Atendidas/Abandonadas",
+    "order": [
+      "Atendida",
+      "Abandonada"
+    ]
+  },
+  "98c91d62970364cd43d9": {
+    "field": "LLAMADAS_TALKDESK.Phone Display Name",
+    "order": [
+      "Cola 1",
+      "Cola 5",
+      "Cola 2",
+      "Cola 3",
+      "Cola 4"
+    ]
+  },
+  "e113c015eb87ea262216": {
+    "field": "LLAMADAS_TALKDESK.Atendidas/Abandonadas",
+    "order": [
+      "Atendida",
+      "Abandonada"
+    ]
+  },
+  "4f7bd7a6a11dc89e0449": {
+    "field": "TICKETS_CAU_UNICOS.Automatizacion resuelta",
+    "order": [
+      "Resuelto",
+      "Excepción"
+    ]
+  },
+  "5e58f14350bb6c1ba070": {
+    "field": "TICKETS_CAU_UNICOS.Automatizacion resuelta",
+    "order": [
+      "Resuelto",
+      "Excepción"
+    ]
+  },
+  "6b79d0b074c017859445": {
+    "field": "TICKETS_CAU_UNICOS.Automatizacion resuelta",
+    "order": [
+      "Resuelto",
+      "Excepción"
+    ]
+  },
+  "87bd5be42e007a112eb6": {
+    "field": "TICKETS_CAU_UNICOS.Automatizacion resuelta",
+    "order": [
+      "Resuelto",
+      "Excepción"
+    ]
+  },
+  "a0a4b09491d6004a7c45": {
+    "field": "TICKETS_CAU_UNICOS.Automatizacion resuelta",
+    "order": [
+      "Resuelto",
+      "Excepción"
+    ]
+  },
+  "3de8d6d3c1a1c7a3c812": {
+    "field": "SECCION.SECCION",
+    "order": [
+      "ATENCIÓN AL USUARIO",
+      "CONOCIMIENTO TÉCNICO",
+      "PROCEDIMIENTOS OPERATIVOS",
+      "MANEJO DE LA TECNOLOGÍA"
+    ]
+  }
+}
